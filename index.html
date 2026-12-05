@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>Habit Garden</title>
+<title>HabitGarden</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232f6b43' d='M16 3C24 13 27 17 27 21a11 8 0 0 1-22 0C5 17 8 13 16 3z'/%3E%3C/svg%3E">
@@ -18,7 +18,7 @@
 html,body{height:100%;background:#ffffff;color:var(--ink);font:13px/1.5 var(--body);overscroll-behavior:none}
 #app{border-left:1px solid #f0f0f0;border-right:1px solid #f0f0f0;position:relative;max-width:480px;height:100vh;height:100dvh;margin:0 auto;background:var(--paper);display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.05}
-h1{font-size:30px}h2{font-size:27px}h3{font-size:21px}
+h1{font-size:30px;letter-spacing:-.03em}h2{font-size:27px}h3{font-size:21px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:42px;padding:8px 12px}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
@@ -159,7 +159,7 @@ a.btn{display:inline-block;padding:10px 12px;border:1.5px solid var(--line);bord
 </head>
 <body>
 <div id="app">
-<header><div><h1>Habit Garden</h1><div id="sub"></div></div><button id="points" aria-label="Points"></button></header>
+<header><div><h1>HabitGarden</h1><div id="sub"></div></div><button id="points" aria-label="Points"></button></header>
 <main>
 <section class="view show" id="v-garden"><canvas id="cv" tabindex="0" aria-label="Your garden. Drag to move around, tap to plant a habit."></canvas><div id="banner"></div><button id="fit" hidden></button><div id="hint"></div></section>
 <section class="view" id="v-today"></section>
@@ -493,7 +493,7 @@ function addLog(day,text){S.log.push({day,text});S.log=S.log.slice(-80)}
 let quiet=false;
 /* two missed days in a row kills a plant and costs one point; zero points bans */
 function settle(){if(S.banned)return[];const t=today(),dying=S.habits.filter(h=>h.state==='growing'&&t-base(h)-1>=2).sort((a,b)=>base(a)-base(b)),died=[];
- for(const h of dying){h.state='dead';h.end=base(h)+2;S.points--;S.strikes++;addLog(h.end,'“'+h.name+'” died. -1 point');died.push(h);if(S.points<=0){S.points=0;S.banned=true;addLog(h.end,'Banned from Habit Garden');break}}
+ for(const h of dying){h.state='dead';h.end=base(h)+2;S.points--;S.strikes++;addLog(h.end,'“'+h.name+'” died. -1 point');died.push(h);if(S.points<=0){S.points=0;S.banned=true;addLog(h.end,'Banned from HabitGarden');break}}
  const moved=!demo&&t>S.lastDay;if(moved)S.lastDay=t;
  if(died.length){if(!quiet)save()}else if(moved)persist();return died}
 let punched=null,cardMonth={};
@@ -524,7 +524,7 @@ function tapDate(el,e){const h=S.habits.find(h=>h.id===el.dataset.id),day=+el.da
  let pos=[0,0];if(e.detail){const b=el.getBoundingClientRect(),lim=v=>Math.round(Math.max(-7,Math.min(7,v)));pos=[lim(e.clientX-b.left-b.width/2),lim(e.clientY-b.top-b.height/2)]}punch(h.id,day,pos)}
 const freeRemove=h=>h.state==='dead'||(h.state==='growing'&&!h.checks.length&&h.start===today());
 function uproot(id){const h=S.habits.find(h=>h.id===id);if(!h||h.state==='grown'||S.banned)return;
- if(!freeRemove(h)){S.points--;S.strikes++;addLog(today(),'Gave up “'+h.name+'”. -1 point');if(S.points<=0){S.points=0;S.banned=true;addLog(today(),'Banned from Habit Garden')}}
+ if(!freeRemove(h)){S.points--;S.strikes++;addLog(today(),'Gave up “'+h.name+'”. -1 point');if(S.points<=0){S.points=0;S.banned=true;addLog(today(),'Banned from HabitGarden')}}
  S.habits=S.habits.filter(x=>x!==h);save();closeSheet();refresh()}
 const growth=h=>{const q=h.checks.length/h.days;return q<=0?.045:q>=1?1:.11+.8*q};
 const wilting=h=>h.state==='dead'?.78:h.state==='growing'&&missed(h)>=1?.3:0;
@@ -749,7 +749,7 @@ async function signIn(user,pass){const who=await derive(user,pass),local=store.g
 let lockMode='in';
 function showLock(msg){const make=lockMode==='new',where=remoteKind==='sheet'?'Encrypted here, then saved to the garden’s Google Sheet.':remoteKind==='claude'?'Encrypted here, then saved to your account.':'Encrypted and saved on this device only.';
  $('over').classList.remove('show');$('lock').classList.add('show');
- $('lock').innerHTML=`<form id="lockform" autocomplete="on"><h1>Habit Garden</h1><p class="muted">${where}</p><div class="tabs"><button type="button" data-lock="in" class="${make?'':'on'}">Log in</button><button type="button" data-lock="new" class="${make?'on':''}">Create account</button></div>
+ $('lock').innerHTML=`<form id="lockform" autocomplete="on"><h1>HabitGarden</h1><p class="muted">${where}</p><div class="tabs"><button type="button" data-lock="in" class="${make?'':'on'}">Log in</button><button type="button" data-lock="new" class="${make?'on':''}">Create account</button></div>
  <label class="f" for="lu">Username</label><input type="text" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required>
  <label class="f" for="lp">Password</label><input type="password" id="lp" autocomplete="${make?'new-password':'current-password'}" required>
  ${make?'<label class="f" for="lp2">Password again</label><input type="password" id="lp2" autocomplete="new-password" required>':''}${make&&remoteKind==='sheet'?'<label class="f" for="li">Invite code</label><input type="password" id="li" autocomplete="off" required>':''}
@@ -799,7 +799,7 @@ function renderCal(){const t=today();if(calMonth===null){const d=dt(t);calMonth=
  const info=dayInfo(calPick),ev=S.log.filter(l=>l.day===calPick);
  $('v-cal').innerHTML=`<div class="calhead"><button data-cal="-1" aria-label="Previous month">‹</button><h2 style="font-family:var(--cal);font-size:19px;font-weight:700">${MONTHS[m]} ${y}</h2><button data-cal="1" aria-label="Next month">›</button></div><select id="filter" style="margin-bottom:10px;font-family:var(--cal)" aria-label="Filter by habit"><option value="all">All habits</option>${S.habits.map(h=>`<option value="${h.id}"${h.id===calFilter?' selected':''}>${esc(h.name)}</option>`).join('')}</select><div class="cal">${cells}</div><p class="muted" style="margin:10px 0;font-family:var(--cal)">Dark green: all done · Light green: partly · Red: missed · Gold ring: today</p><div class="card" style="font-family:var(--cal)"><b>${fmt(calPick,1)}</b>${info.hs.length?info.hs.map(h=>`<div>${h.checks.includes(calPick)?'✓':calPick<t&&calPick>h.start?'✕':'○'} ${esc(h.name)}</div>`).join(''):'<div class="muted">Nothing was growing.</div>'}${ev.map(l=>`<div class="muted">${esc(l.text)}</div>`).join('')}</div>`;
  $('filter').onchange=e=>{calFilter=e.target.value;renderCal()}}
-const RULES='<ol><li>Tap the soil to plant a seed. That seed is your habit. Plant near another and their roots join.</li><li>Every seed is a surprise, one of 160 plants. Its name stays secret until it blooms and joins your collection.</li><li>Tap a date on its calendar to punch it. Today or any earlier day since planting, in any order. The plant grows a little.</li><li>Longer goals grow bigger plants. Each goal needs that many punches.</li><li>Miss one day and it wilts. Miss two days in a row and it dies.</li><li>You start with 3 points. Every dead or abandoned plant costs 1.</li><li>The only way to earn a point is to grow a plant to full bloom.</li><li>At 0 points you are banned from Habit Garden.</li></ol>';
+const RULES='<ol><li>Tap the soil to plant a seed. That seed is your habit. Plant near another and their roots join.</li><li>Every seed is a surprise, one of 160 plants. Its name stays secret until it blooms and joins your collection.</li><li>Tap a date on its calendar to punch it. Today or any earlier day since planting, in any order. The plant grows a little.</li><li>Longer goals grow bigger plants. Each goal needs that many punches.</li><li>Miss one day and it wilts. Miss two days in a row and it dies.</li><li>You start with 3 points. Every dead or abandoned plant costs 1.</li><li>The only way to earn a point is to grow a plant to full bloom.</li><li>At 0 points you are banned from HabitGarden.</li></ol>';
 function renderShed(){const g=S.habits.filter(h=>h.state==='grown').length,punches=S.habits.reduce((a,h)=>a+h.checks.length,0),b=Math.max(0,...S.habits.map(best)),sw=(k,l)=>`<div class="between" style="align-items:center;margin:8px 0"><span>${l}</span><button data-toggle="${k}" class="${S.set[k]?'on':''}" aria-pressed="${!!S.set[k]}">${S.set[k]?'On':'Off'}</button></div>`;
  $('v-shed').innerHTML=`<h2 style="margin-bottom:10px">The shed</h2><div class="stats"><div><b>${g}</b>blooms</div><div><b>${punches}</b>punches</div><div><b>${b}</b>best streak</div><div><b>${S.points}</b>points</div><div><b>${S.strikes}</b>strikes taken</div><div><b>${S.habits.filter(h=>h.state==='growing').length}</b>growing</div></div>
  <div class="card"><h3>Rules of the garden</h3>${RULES}</div>
@@ -814,7 +814,7 @@ function header(){const t=today();$('sub').textContent=fmt(t,1)+' · '+SEASONS[s
  const d=due().length;$('badge').hidden=!d;$('badge').textContent=d;
  const risk=due().filter(h=>missed(h)>=1).length;$('banner').innerHTML=risk?`<button class="danger" data-act="gotoday">⚠ ${risk} plant${risk>1?'s':''} will die if missed today</button>`:d?`<button data-act="gotoday">${d} habit${d>1?'s':''} to punch today →</button>`:S.habits.some(h=>h.state==='growing')?'<button data-act="gotoday">All watered for today ✓</button>':'';
  const g=S.habits.filter(h=>h.state==='grown').length;$('hint').textContent=S.habits.length?g+' in bloom · drag to wander · tap to plant':'Tap the soil to plant a habit';$('hint').style.display=demo?'none':'';demoBar()}
-function banned(){const g=S.habits.filter(h=>h.state==='grown').length;$('over').innerHTML=`<h1 style="font-size:46px">You’re banned from Habit Garden</h1><p>Your points ran out. The garden is closed to you.</p><p class="muted">${g} plant${g===1?'':'s'} reached full bloom · ${S.habits.reduce((a,h)=>a+h.checks.length,0)} punches</p>${demo?'<button class="primary" data-act="rewind">Rewind demo to day 0</button><button data-act="demoreset">Reset demo</button><button data-act="demo">Back to my garden</button>':'<button data-lockact="out">Log out</button>'}`;$('over').classList.add('show');closeSheet()}
+function banned(){const g=S.habits.filter(h=>h.state==='grown').length;$('over').innerHTML=`<h1 style="font-size:46px">You’re banned from HabitGarden</h1><p>Your points ran out. The garden is closed to you.</p><p class="muted">${g} plant${g===1?'':'s'} reached full bloom · ${S.habits.reduce((a,h)=>a+h.checks.length,0)} punches</p>${demo?'<button class="primary" data-act="rewind">Rewind demo to day 0</button><button data-act="demoreset">Reset demo</button><button data-act="demo">Back to my garden</button>':'<button data-lockact="out">Log out</button>'}`;$('over').classList.add('show');closeSheet()}
 function refresh(){header();if(S.banned)return banned();$('over').classList.remove('show');rebuild();if(view==='today')renderToday();if(view==='dex')renderDex();if(view==='cal')renderCal();if(view==='shed')renderShed();if(sheetState&&sheetState.id){const h=S.habits.find(h=>h.id===sheetState.id);h?detail(h.id):closeSheet()}}
 function go(v){if(!session)return;if(!demo)stop();view=v;closeSheet();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));document.querySelectorAll('.view').forEach(e=>e.classList.toggle('show',e.id==='v-'+v));refresh()}
 /* planting */
@@ -835,9 +835,9 @@ function sow(){const name=form.name.trim();if(!name){toast('Give your habit a na
  addLog(today(),'Planted “'+name+'” for '+form.days+' days');save();closeSheet();go('garden');buzz(20);toast('Seed planted. Punch its card to help it sprout.')}
 /* plant details */
 function remind(h){const s=SLOTS.find(s=>s[0]===h.slot)||SLOTS[4],time=h.time||s[2],left=Math.max(1,h.days-h.checks.length),d=dt(today()+(doneToday(h)?1:0)),ymd=d.toISOString().slice(0,10).replace(/-/g,''),hm=time.replace(':','')+'00';
- const stamp=ymd+'T'+hm,text='Habit Garden: '+h.name;
+ const stamp=ymd+'T'+hm,text='HabitGarden: '+h.name;
  return{time,url:'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(text)+'&dates='+stamp+'/'+stamp+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY;COUNT='+left),
- ics:['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Habit Garden//EN','BEGIN:VEVENT','UID:'+h.id+'@habitgarden','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+stamp,'DURATION:PT10M','RRULE:FREQ=DAILY;COUNT='+left,'SUMMARY:'+text.replace(/[\;,]/g,'\\$&').replace(/\n/g,' '),'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Water your plant','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}}
+ ics:['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//HabitGarden//EN','BEGIN:VEVENT','UID:'+h.id+'@habitgarden','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+stamp,'DURATION:PT10M','RRULE:FREQ=DAILY;COUNT='+left,'SUMMARY:'+text.replace(/[\;,]/g,'\\$&').replace(/\n/g,' '),'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Water your plant','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}}
 function detail(id){const h=S.habits.find(h=>h.id===id);if(!h)return;const scroll=sheetState&&sheetState.id===id?$('sheet').scrollTop:0,r=remind(h);
  openSheet(`<div class="between"><h2 style="overflow-wrap:anywhere">${esc(h.name)}</h2><button data-act="close" aria-label="Close">✕</button></div><div class="muted">${label(h)} · ${slotName(h.slot)} · planted ${fmt(h.start)}</div>${neighbours(h).length?'<div class="muted">Roots shared with '+neighbours(h).slice(0,3).map(o=>'“'+esc(o.name)+'”').join(', ')+'</div>':''}${status(h)}<canvas class="big" id="pd"></canvas>
  <div class="stats"><div><b>${h.checks.length}/${h.days}</b>${stageName(h)}</div><div><b>${streak(h)}</b>streak</div><div><b>${best(h)}</b>best</div></div>${punchCard(h)}
@@ -846,7 +846,7 @@ function detail(id){const h=S.habits.find(h=>h.id===id);if(!h)return;const scrol
  ${h.state==='dead'?`<div class="row" style="margin-top:14px"><button data-act="again" data-id="${id}">Plant it again</button><button data-act="uproot" data-id="${id}">Compost</button></div>`:h.state==='growing'?`<button class="danger wide" style="margin-top:16px" data-act="giveup" data-id="${id}">${freeRemove(h)?'Remove seed (free today)':'Give up this habit (costs 1 point)'}</button>`:''}`,{id});
  $('sheet').scrollTop=scroll;sheetLive=t=>portrait($('pd'),h,growth(h),wilting(h),t);sheetLive(0);
  const rt=$('rt');if(rt)rt.onchange=()=>{h.time=rt.value||undefined;save();detail(id)}}
-function intro(){openSheet(`<h2>Welcome to Habit Garden</h2><p class="muted">Grow habits. Fill the garden.</p>${RULES}<button class="primary wide" data-act="begin">I understand the rules</button>`)}
+function intro(){openSheet(`<h2>Welcome to HabitGarden</h2><p class="muted">Grow habits. Fill the garden.</p>${RULES}<button class="primary wide" data-act="begin">I understand the rules</button>`)}
 async function saveFile(name,data){try{if(window.claude&&claude.use){const d=await claude.use('downloads');if(d){await d.save({filename:name,data});return}}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=name;a.click()}catch(e){toast('The file was not saved. Try the Google Calendar button.')}}
 const demoDay=()=>today()-demoStart,DMAX=150;
 /* the demo lives in memory only, so nothing typed into it is ever written down */
