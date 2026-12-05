@@ -34,7 +34,15 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;p
 #points{display:flex;align-items:center;gap:4px;background:var(--card);border:1.5px solid var(--line);border-radius:30px;padding:5px 11px;min-height:36px;font-weight:700}
 .pip{width:11px;height:11px;border-radius:50% 0 50% 50%;transform:rotate(-45deg);background:var(--green)}
 .pip.off{background:var(--line)}
-main{flex:1;min-height:0;position:relative}
+main{flex:1;min-height:0;position:relative;z-index:1}
+header{position:relative;z-index:1}
+#wash{position:absolute;left:0;right:0;top:0;height:66%;pointer-events:none}
+#wash i{position:absolute;inset:0;opacity:0;transition:opacity .9s;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+#wash i:nth-child(1){background:radial-gradient(circle at 84% 12%,#ffe48f 0,#ffe48f00 42%),linear-gradient(#ffdce8,#fff3d6 45%,#e9f7e4)}
+#wash i:nth-child(2){background:radial-gradient(circle at 80% 8%,#ffd35c 0,#ffd35c00 40%),linear-gradient(#bfe3ff,#dff2ff 55%,#fff8e0)}
+#wash i:nth-child(3){background:radial-gradient(circle at 18% 6%,#ffc590 0,#ffc59000 55%),linear-gradient(#ffe0c0,#ffeed6 55%,#fff6e9)}
+#wash i:nth-child(4){background:radial-gradient(circle at 72% 6%,#e4e0ff 0,#e4e0ff00 50%),linear-gradient(#c6dbf2,#dfeaf8 55%,#f1f6fc)}
+#app[data-sky="0"] #wash i:nth-child(1),#app[data-sky="1"] #wash i:nth-child(2),#app[data-sky="2"] #wash i:nth-child(3),#app[data-sky="3"] #wash i:nth-child(4){opacity:1}
 .view{position:absolute;inset:0;overflow-y:auto;padding:4px 14px 20px;display:none}
 .view.show{display:block}
 #v-garden{padding:0;overflow:hidden}
@@ -162,7 +170,7 @@ ul.rules{list-style:none;margin:12px 0 16px}
 .sub{margin-bottom:8px}
 .bloom{display:block;width:72px;height:72px;margin:0 0 6px -6px;image-rendering:pixelated;animation:bob 3.2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-4px) rotate(4deg)}}
-.chips #hd{width:74px;min-height:36px;border-radius:30px;padding:4px 8px;text-align:center}
+.chips #hd{width:90px;min-height:36px;border-radius:30px;padding:4px 8px;text-align:center}
 .me{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .me>div:first-child{min-width:0;overflow-wrap:anywhere}
 .fold{padding:0 0 14px}
@@ -180,6 +188,7 @@ a.btn{display:inline-block;padding:10px 12px;border:1.5px solid var(--line);bord
 </head>
 <body>
 <div id="app">
+<div id="wash" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <header><div><h1>HabitGarden</h1><div id="sub"></div></div><button id="points" aria-label="Points"></button></header>
 <main>
 <section class="view show" id="v-garden"><canvas id="cv" tabindex="0" aria-label="Your garden. Drag to move around, tap to plant a habit."></canvas><div id="banner"></div><button id="fit" hidden></button><div id="hint"></div></section>
@@ -571,7 +580,7 @@ function layout(){const b=$('v-garden').getBoundingClientRect();if(!b.width)retu
 function clampCam(){const[L,R,T,B]=bounds();camX=between(camX,L,R-W);camY=between(camY,T,B-H)}
 const horizon=()=>Math.round(Math.min(0,...S.habits.map(h=>h.y-34)));
 function centre(){const[L,R,T,B]=bounds();if(!S.habits.length){camX=100-W/2;camY=T}else{camX=(L+R-W)/2;camY=(T+B-H)/2}clampCam()}
-function home(){Z=1;layout();const h1=homeH();camX=100-W/2;camY=-Math.round(h1*.45);clampCam()}
+function home(){if(demo){Z=.66;layout();const[,,T,B]=bounds();camX=290-W/2;camY=(T+B-H)/2;return clampCam()}Z=1;layout();const h1=homeH();camX=100-W/2;camY=-Math.round(h1*.45);clampCam()}
 function seeAll(){if(Z>minZ()+.02){Z=minZ();layout();centre()}else{const c=[camX+W/2,camY+H/2];Z=Math.max(1,minZ());layout();camX=c[0]-W/2;camY=c[1]-H/2;clampCam()}redraw()}
 function redraw(){if(view==='garden'&&!S.banned)drawGarden(performance.now());viewBar()}
 function viewBar(){const[L,R,T,B]=bounds(),big=fitZ()<.995,b=$('fit');b.hidden=!big;b.textContent=Z>minZ()+.02?'see it all':'zoom in'}
@@ -637,7 +646,7 @@ function paintSky(L){const SH=Math.round(H*.45),white=S.set.white,pack=(r,g,b)=>
   mul=white?L.mul.map(v=>.55+.45*v):L.mul,seen=new Map(),stars=!white&&night>.05;
  for(let j=0;j<BH;j++){const k=clamp(j/(Math.max(90,GY)-30)),sky=white?[255,255,255]:[0,1,2].map(n=>mix(L.top[n],L.low[n],Math.round(k*9)/9)|0),skyC=pack(...sky);
   for(let i=0;i<BW;i++){const n=j*BW+i,v=buf[n];
-   if(v===0){let c=skyC;const dx=i-ox,dy=j-oy,d=dx*dx+dy*dy;
+   if(v===0){let c=white?0:skyC;const dx=i-ox,dy=j-oy,d=dx*dx+dy*dy;
     if(d<R*R&&(day||(dx-3)**2+(dy+3)**2>R*R*.8))c=day?(white?pack(255,205,80):d<R*R*.45?pack(255,250,214):pack(255,222,120)):white?pack(150,160,205):pack(236,240,214);
     else if(!white&&day&&d<(R+3)**2&&(i+j)%2)c=pack(255,232,170);
     else if(stars&&((i*7919+j*104729)%467)===0&&j<GY-35)c=night>.6?pack(235,240,255):pack(160,170,210);buf[n]=c}
@@ -833,7 +842,7 @@ function renderShed(){const g=S.habits.filter(h=>h.state==='grown').length,b=Mat
  <div class="row" style="margin-top:16px">${demo?'<button data-act="demoreset">Reset demo</button><button class="primary" data-act="demo">Leave demo</button>':'<button class="wide" data-act="demo">Play in the demo garden</button>'}</div>${CREDIT}`;
  $('v-shed').querySelectorAll('details').forEach(d=>d.ontoggle=()=>openShed[d.open?'add':'delete'](d.dataset.sh));
  $('roll').onchange=e=>{S.set.rollover=+e.target.value;S.lastDay=0;save();refresh()}}
-function header(){const t=today();$('sub').textContent=fmt(t)+' · '+SEASONS[seasonNow()].name.toLowerCase()+(demo?' · demo':'');
+function header(){const t=today();$('app').dataset.sky=seasonNow();$('sub').textContent=fmt(t)+' · '+SEASONS[seasonNow()].name.toLowerCase()+(demo?' · demo':'');
  const n=Math.max(3,Math.min(5,S.points));$('points').innerHTML=Array.from({length:n},(_,i)=>`<span class="pip${i<S.points?'':' off'}"></span>`).join('')+`<span style="margin-left:4px;font-family:var(--cal)">${S.points}</span>`;
  const d=due().length;$('badge').hidden=!d;$('badge').textContent=d;
  const risk=due().filter(h=>missed(h)>=1).length;$('banner').innerHTML=risk?`<button class="danger" data-act="gotoday">${risk} thirsty plant${risk>1?'s':''}!</button>`:d?`<button data-act="gotoday">${d} to punch →</button>`:'';
@@ -844,11 +853,10 @@ function go(v){if(!session)return;if(!demo)stop();view=v;closeSheet();document.q
 /* planting */
 let form=null;
 function newSeed(){const used=S.habits.map(h=>species(h.seed).form);let s;for(let i=0;i<60;i++){s=Math.random()*1e9|0;if(!used.includes(species(s).form))break}return s}
-function plantForm(px_,py_,pre){form={x:px_,y:py_,name:'',days:20,slot:'night',seed:newSeed(),...pre};ghost={x:px_,y:py_};drawForm()}
+function plantForm(px_,py_,pre){form={x:px_,y:py_,name:'',days:20,slot:'any',seed:newSeed(),...pre};ghost={x:px_,y:py_};drawForm()}
 function drawForm(){const t=tier(form.days),scroll=$('sheet').scrollTop;
  openSheet(`<div class="between"><h2>New seed</h2><button data-act="close" aria-label="Close">✕</button></div><label class="f" for="hn">I’m gonna…</label><input type="text" id="hn" maxlength="60" placeholder="brush my teeth at night" value="${esc(form.name)}"><div class="chips" style="margin-top:8px">${['Brush teeth','Drink water','Read 10 pages','Walk'].map(n=>`<button data-pre="${n}">${n}</button>`).join('')}</div>
  <label class="f" for="hd">For how many days?</label><div class="chips">${[7,20,30,60,100].map(n=>`<button data-days="${n}" class="${form.days===n?'on':''}">${n}</button>`).join('')}<input type="number" id="hd" min="3" max="365" inputmode="numeric" placeholder="other" value="${[7,20,30,60,100].includes(form.days)?'':form.days}" aria-label="Number of days, 3 to 365"></div>
- <label class="f">When?</label><div class="chips">${SLOTS.map(s=>`<button data-slot="${s[0]}" class="${form.slot===s[0]?'on':''}">${s[1]}</button>`).join('')}</div>
  <div class="mystery"><canvas id="pv"></canvas><div><h3>Mystery seed</h3><p class="muted">${t.name} one. You’ll meet it at full bloom.${neighbours(form).length?' It has neighbours!':''}</p></div></div>
  <button class="primary wide" data-act="sow" style="margin-top:16px">Plant it</button>`,{form:true});
  $('sheet').scrollTop=scroll;portrait($('pv'),{seed:form.seed,days:form.days},.05,0,0);
@@ -878,7 +886,7 @@ const demoDay=()=>today()-demoStart,DMAX=150;
 function storeDemo(){demoKept={S,start:demoStart,day:demoDay(),auto:demoAuto}}
 const setDemoDay=n=>{demoOffset=demoStart+n-realToday()};
 function seedDemo(){const set={...S.set};S=fresh();S.intro=true;S.set=set;demoStart=realToday();demoOffset=0;demoHist={};
- [['Drink water',7,52,128],['Brush teeth at night',20,132,146],['Read 10 pages',45,46,46],['Sketch a toy',90,142,58]].forEach(([name,days,x_,y_],i)=>{const seed=newSeed();S.habits.push({id:'d'+i+(seed%1e6),name,days,slot:SLOTS[[1,3,2,4][i]][0],kind:'odd',color:species(seed).key,seed,x:x_,y:y_,start:demoStart,checks:[],state:'growing'})});save()}
+ [['Drink water',7,20,125],['Brush teeth',20,78,205],['Read 10 pages',45,112,112],['Sketch a toy',90,172,200],['Walk',14,205,105],['Stretch',30,262,196],['Journal',10,298,118],['Sleep on time',60,356,208],['Meditate',25,392,108],['Make the bed',7,446,190],['Call home',35,486,120],['Practice guitar',50,540,202]].forEach(([name,days,x_,y_],i)=>{const seed=newSeed();S.habits.push({id:'d'+i+(seed%1e6),name,days,slot:'any',kind:'odd',color:species(seed).key,seed,x:x_,y:y_,start:demoStart,checks:[],state:'growing'})});save()}
 /* jump the demo to any day: restore the nearest earlier snapshot, then live through the days */
 function scrub(n){n=Math.max(0,Math.min(DMAX,n));const set={...S.set},now=performance.now(),before={};for(const h of S.habits)before[h.id]={from:shown(h,now),fromD:shownWilt(h,now),t0:now,dur:playing?220:520};demoHist[demoDay()]=JSON.stringify(S);const keys=Object.keys(demoHist).map(Number).sort((a,b)=>a-b),k=keys.filter(k=>k<=n).pop()??keys[0];S=clean(JSON.parse(demoHist[k]));S.set=set;setDemoDay(k);
  for(let d=k;d<n;d++){if(demoAuto&&!S.banned)for(const h of S.habits)if(h.state==='growing'&&!doneToday(h)){h.checks.push(today());if(h.checks.length>=h.days){h.state='grown';h.end=today();S.points++;addLog(today(),'“'+h.name+'” fully bloomed. +1 point')}}
@@ -904,13 +912,13 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[dat
  else if(a==='begin'){S.intro=true;save();closeSheet()}else if(a==='gotoday')go('today');else if(a==='goplant'){go('garden');toast('Tap anywhere on the soil.')}
  else if(a==='uproot')uproot(d.id);
  else if(a==='giveup'){if(freeRemove(h)||el.dataset.sure)uproot(d.id);else{el.dataset.sure=1;el.textContent=S.points<=1?'sure? this BANS you':'sure? tap again (−1 point)'}}
- else if(a==='again'){const o={x:h.x,y:h.y,name:h.name,days:h.days,slot:h.slot};S.habits=S.habits.filter(x=>x!==h);save();go('garden');plantForm(o.x,o.y,{name:o.name,days:o.days,slot:o.slot})}
+ else if(a==='again'){const o={x:h.x,y:h.y,name:h.name,days:h.days,slot:h.slot};S.habits=S.habits.filter(x=>x!==h);save();go('garden');plantForm(o.x,o.y,{name:o.name,days:o.days})}
  else if(a==='rename'){const n=$('rn').value.trim();if(n){h.name=n;save();refresh();toast('New name, same roots.')}}
  else if(a==='ics')saveFile('habit-reminder.ics',remind(h).ics);
  else if(a==='export'){seal(S,session).then(env=>{const code=JSON.stringify(env);(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>toast('Copied! Keep it somewhere safe.')).catch(()=>openSheet(`<h3>Copy this code</h3><textarea rows="8" readonly>${esc(code)}</textarea><button class="wide" data-act="close">Done</button>`))})}
  else if(a==='import')openSheet('<h3>Restore a backup</h3><textarea id="imp" rows="8" placeholder="Paste your backup code"></textarea><div class="row" style="margin-top:8px"><button class="primary" data-act="doimport">Restore</button><button data-act="close">Cancel</button></div>');
  else if(a==='doimport'){(async()=>{try{let o=JSON.parse($('imp').value);if(sealed(o))o=await open_(o,session);if(!valid(o))throw 0;if(S.banned)return;S=clean(o);S.intro=true;save();closeSheet();settle();refresh();toast('Your garden’s back.')}catch(err){toast('That code doesn’t fit this login.')}})()}
- else if(a==='demo')toggleDemo();else if(a==='demoreset'){seedDemo();cardMonth={};go('garden')}else if(a==='rewind'){scrub(0)}});
+ else if(a==='demo')toggleDemo();else if(a==='demoreset'){seedDemo();cardMonth={};go('garden');home();redraw()}else if(a==='rewind'){scrub(0)}});
 $('drange').addEventListener('input',e=>{stop();scrub(+e.target.value)});$('drange').addEventListener('change',e=>e.target.blur());
 function tapGarden(fx,fy){if(S.banned)return;const X=camX+fx*W,Y=camY+fy*H;
  const near=S.habits.find(h=>Math.hypot(h.x-X,(h.y-Y)*1.8)<15);if(near)return detail(near.id);
