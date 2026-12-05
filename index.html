@@ -422,6 +422,9 @@ function baseLeaves(p,s,m,sw){const{x:X,y:Y,sc,R,sp}=p,g=p.leaf,H=p.h;const st=s
 function branch(X,Y,ang,len,w,depth,p,tips,i,sw){const tx=X+Math.cos(ang)*len+sw*.25*(5-depth),ty=Y+Math.sin(ang)*len;stem(X,Y,tx,ty,Math.sin(i*7)*len*.14,w,p);if(depth<=0){tips.push([tx,ty,i]);return}
  for(const d of[-1,1])branch(tx,ty,mix(ang,-1.5708,.18)+d*(.38+((i*13+depth*5+d)%5+5)%5*.07),len*.76,Math.max(1,w*.66),depth-1,p,tips,i*2+(d>0?1:0),sw)}
 
+function canopy(tx,ty,rx,ry,pal,alt){
+   for(let y_=-Math.ceil(ry);y_<=2;y_++)for(let x_=-Math.ceil(rx);x_<=rx;x_++){const q=y_/ry,wd=y_<=0?rx*Math.sqrt(Math.max(0,1-q*q)):rx;if(Math.abs(x_)>wd+.3)continue;if(y_>0&&y_>2.4*Math.abs(Math.sin(x_/rx*9.42)))continue;
+    const an=Math.atan2(x_/rx,-(q-.25)),stripe=((Math.floor((an+3.2)*2.6))%2+2)%2,P=stripe?alt:pal,edge=Math.abs(x_)>wd-.8||y_<=-ry+.5||y_>0;px(tx+x_,ty+y_,edge?P[0]:x_<-wd*.35?P[3]:x_>wd*.4?P[1]:P[2])}}
 function odd(p,s,t){const{x:X,y:Y,sc,R,sp}=p,g=p.leaf,c=sp.c,a=sp.a;if(s<.07){seed(X,Y,s,Math.max(.8,sc));if(s>.03){px(X,Y-2,a[2]);px(X+1,Y-1,c[2])}return}if(s<.2)return sprout(X,Y,s,Math.max(.8,sc),g);
  const m=ease(ramp(s,.14,.8)),b=ramp(s,.58,.76),o=ease(ramp(s,.76,1)),sw=Math.sin(t*1.1+p.phase)*2.4*m*sc,H=p.h,h=Math.max(14*sc,H*m),show=s>=.58,grow=.28*b+.72*o,k=Math.max(.55,sc),f=sp.form;
  const bark=tone(sp.fh+150,26,34);
@@ -467,8 +470,7 @@ function odd(p,s,t){const{x:X,y:Y,sc,R,sp}=p,g=p.leaf,c=sp.c,a=sp.a;if(s<.07){se
  else if(f===7){/* parasols */
   [[0,1,1],[-.42,.66,.76],[.44,.54,.7],[.2,.3,.46]].forEach(([dx,fh,fs],i)=>{const tx=X+dx*h+sw*fh,ty=Y-h*fh*.84,pt=stem(X+dx*7,Y,tx,ty,-dx*10+(R[i]-.5)*10,2.8*sc*fs+.4,g,1);
    const[u,v]=pt(.55);blade(u,v,i%2?-.45:3.59,12*k*m,3.2*k,g,{vein:1});if(!show){bud(tx,ty+2,3.5*k*m+1,g,g,0);return}const rx=(4+17*grow)*k*fs,ry=rx*(.95-.5*o),pal=i%2?a:c,alt=i%2?c:a;
-   for(let y_=-Math.ceil(ry);y_<=2;y_++)for(let x_=-Math.ceil(rx);x_<=rx;x_++){const q=y_/ry,wd=y_<=0?rx*Math.sqrt(Math.max(0,1-q*q)):rx;if(Math.abs(x_)>wd+.3)continue;if(y_>0&&y_>2.4*Math.abs(Math.sin(x_/rx*9.42)))continue;
-    const an=Math.atan2(x_/rx,-(q-.25)),stripe=((Math.floor((an+3.2)*2.6))%2+2)%2,P=stripe?alt:pal,edge=Math.abs(x_)>wd-.8||y_<=-ry+.5||y_>0;px(tx+x_,ty+y_,edge?P[0]:x_<-wd*.35?P[3]:x_>wd*.4?P[1]:P[2])}
+   canopy(tx,ty,rx,ry,pal,alt);
    ball(tx,ty-ry-1,1.8*k,2*k,C.yellow);if(o>.2)for(let q=-3;q<=3;q++){const ex=tx+q*rx/3.1,len=(3+R[i*7+q+3]*8)*o*k,w=Math.sin(t*2+q+i)*1.2;line(ex,ty+2,ex+w,ty+2+len,bark[2]);ball(ex+w,ty+3+len,1.5*k,1.8*k,q%2?pal:alt)}})}
  else if(f===8){/* bead willow */
   const tx=X+sw*.4,ty=Y-h*.86;stem(X,Y,tx,ty,(sp.n<.5?-1:1)*h*.2,6*sc*m+1,bark,0);const n=9;
@@ -565,7 +567,14 @@ const stageName=h=>{if(h.state==='dead')return'Dead';if(h.state==='grown')return
 const cv=$('cv'),x=cv.getContext('2d');
 let W=200,H=340,GY=150,plants={},bg=null,bgKey='',bits=[],anim={},ghost=null,view='garden',camX=0,camY=-150,Z=1,links=[];
 const imgs={};
-function setBuf(w,h){const k=w+'x'+h;if(!imgs[k])imgs[k]=x.createImageData(w,h);img=imgs[k];BW=w;BH=h;buf=new Uint32Array(img.data.buffer)}
+/* ---------- fine drawing: for the widgets every shape can be rasterised SUP times finer, so a big plant gains
+   real detail (rounder petals, thinner veins) where stretching would only give bigger squares ---------- */
+let SUP=1;
+{const raw=px;px=(X,Y,c)=>{if(SUP===1)return raw(X,Y,c);const k=SUP,a=Math.round(X*k),b=Math.round(Y*k);SUP=1;for(let j=0;j<k;j++)for(let i=0;i<k;i++)raw(a+i,b+j,c);SUP=k};
+ const finer=(f,scale,back)=>(...a)=>{if(SUP===1)return f(...a);const k=SUP;scale(a,k);SUP=1;const out=f(...a);SUP=k;return back?back(out,k):out},these=(...n)=>(a,k)=>{for(const i of n)a[i]*=k};
+ blade=finer(blade,these(0,1,3,4));ball=finer(ball,these(0,1,2,3));oval=finer(oval,(a,k)=>{a[0]*=k;a[1]*=k;a[2]*=k;a[3]=a[3]*k+(k-1)/2});
+ stem=finer(stem,these(0,1,2,3,4,5),(pt,k)=>t=>{const[u,v]=pt(t);return[u/k,v/k]});shard=finer(shard,these(0,1,3,4));canopy=finer(canopy,these(0,1,2,3))}
+function setBuf(w,h){w*=SUP;h*=SUP;const k=w+'x'+h;if(!imgs[k])imgs[k]=x.createImageData(w,h);img=imgs[k];BW=w;BH=h;buf=new Uint32Array(img.data.buffer)}
 function setSeason(){season=seasonNow();theme={...SEASONS[season],water:false};LEAF=theme.leaf}
 const seeded=rng(77),dots=Array.from({length:1600},()=>[seeded(),seeded(),seeded()]);deco=dots;
 /* ---------- camera: the garden grows with its plants, and stops just past the last one ---------- */
@@ -611,6 +620,8 @@ function mud(cx,cy,rx,ry,seed){if(rx<1.5)return;const P=MUD[season],X=Math.round
  for(let j=-Math.ceil(ry*1.35);j<=ry*1.35;j++)for(let i=-Math.ceil(rx*1.35);i<=rx*1.35;i++){const wx=X+i+ox,wy=Y+j+oy,n=grain(wx>>1,wy),m=grain((wx>>2)+11,(wy>>1)+5),an=Math.atan2(j/ry,i/rx),edge=1+(m-.5)*.42+Math.sin(an*5+seed)*.09,d=Math.hypot(i/rx,j/(ry+.5));
   if(d>edge){if(d<edge+.24&&n>.86)px(X+i,Y+j,P[1]);continue}
   px(X+i,Y+j,d>edge-.2?(j>0?P[0]:P[1]):n>.93?P[3]:n>.62?P[2]:n<.1?P[0]:P[1])}}
+/* soil gets the same finer grain in the widgets */
+const coarseMud=mud;mud=(cx,cy,rx,ry,seed)=>{if(SUP===1)return coarseMud(cx,cy,rx,ry,seed);const k=SUP;SUP=1;coarseMud(cx*k,cy*k,rx*k,ry*k,seed);SUP=k};
 function pebble(X,Y,k){ball(X,Y,1.6+k,1.1+k*.5,season===3?['#8796a4','#bccbd8','#e4ecf3','#ffffff']:['#5d554c','#8c8276','#b6ac9d','#ddd5c6'])}
 function ground(sizes){fog=0;fogRGB=[255,255,255];
  for(const l of links){const sa=sizes[l.a.id],sb=sizes[l.b.id],[ea,eb]=spread(l,sa,sb),n=Math.ceil(l.len/3);
@@ -672,13 +683,20 @@ function lifeForms(t){const GY=Math.round(H*.45);fog=0;fogRGB=[22,30,66];const g
  else if(season!==1){const sp=season===0;for(let i=0;i<14;i++){const[a,b,d]=dots[i+300],Y=(b*H+t*(7+d*10))%H,X=(a*W+t*(4+d*6)+Math.sin(t*1.3+i)*9)%W;blade(X,Y,t*(1+d)+i,sp?4:6,sp?2.2:2.7,sp?C.blush:AUT[i%4],{sharp:.7,vein:!sp})}}
  fog=0;
  bits=bits.filter(b=>t-b.t0<1.6);for(const b of bits){const a=t-b.t0;const X=b.x+b.vx*a,Y=b.y+b.vy*a+46*a*a;ball(X,Y,1.4,1.4,b.c)}}
-/* the app lets its bugs sleep through winter; the widget invites a few round anyway, close to the plants */
-function visitors(t){fog=0;fogRGB=[22,30,66];const hs=S.habits.filter(h=>plants[h.id]).slice(-6);if(!hs.length)return;
- for(let i=0;i<Math.max(2,hs.length);i++){const h=hs[i%hs.length],side=i%2?1:-1,X=h.x-camX+side*18+Math.sin(t*.5+i*2.1)*14,Y=h.y-camY-plants[h.id].p.h*Math.max(.2,growth(h))*.75-12+Math.sin(t*1.15+i*1.7)*10;
-  if(i%2===0){const f=.35+.65*Math.abs(Math.sin(t*9+i)),c=C[['orange','blue','pink','yellow','violet','red'][i%6]];for(const d of[-1,1]){blade(X,Y,d<0?3.7:-.55,6.5*f,2.8,c,{k:1.4,sharp:.45});blade(X,Y,d<0?2.5:.65,5*f,2.2,c,{k:1.4,sharp:.45})}rect(X,Y-2,1,6,'#2a1c18')}
-  else{const d=Math.cos(t*1.4+i)>0?1:-1;ball(X,Y,2.6,2,['#3a2606','#b97d0a','#f5bd1c','#ffe373']);rect(X-d,Y-2,1,4,'#2a1c10');px(X+3*d,Y,'#1c140c');oval(X-d,Y-(Math.sin(t*40+i)>0?4:3),2,1,'#bcdcf2')}}
- const a=hs[0],X=a.x-camX-22-(t%9),Y=a.y-camY+7;oval(X-1,Y+3,6,0,'#9fb86a');ball(X-3,Y,4,3.6,['#3d2113','#7a4524','#a86a3a','#dca468']);px(X-3,Y,'#3d2113');rect(X,Y+1,6,2,'#c9d58c');line(X+5,Y+1,X+7,Y-3,'#c9d58c');px(X+7,Y-4,'#222');
- const z=hs[hs.length-1],lx=z.x-camX+16+Math.sin(t*.7)*7,ly=z.y-camY+2;ball(lx,ly,2.6,2,['#4a0a0a','#a81e18','#e0352a','#ff8a70']);rect(lx,ly-2,1,4,'#1a0c0a');px(lx-3,ly,'#1a0c0a')}
+/* what visits a widget. u runs 0..1 and everything ends where it began, so the frames loop without a jump.
+   (The app lets its bugs sleep through winter; the widgets invite a few round anyway.) */
+function widgetLife(u){const w=Math.PI*2*u,hs=S.habits.filter(h=>plants[h.id]),n=hs.length;if(!n)return;fog=0;fogRGB=[22,30,66];
+ const fall=(count,f)=>{const D=H/3;for(let i=0;i<count;i++){const[a,b,d]=dots[i+300];f(a*W+Math.sin(w+i)*3,(b+u)%1*D+(i%3)*D,i,d)}};
+ if(season===3)fall(36,(X,Y,i,d)=>{const c=d>.5?'#a9c4dc':'#c6d9ea';px(X,Y,c);if(d>.75){px(X+1,Y,c);px(X,Y+1,c);px(X-1,Y,c);px(X,Y-1,c)}});
+ else if(season!==1)fall(12,(X,Y,i,d)=>blade(X,Y,w+i,season?6:4,season?2.7:2.2,season?AUT[i%4]:C.blush,{sharp:.7,vein:!!season}));
+ const top=h=>plants[h.id].p.h*Math.max(.2,growth(h));
+ if(night<.5){for(let i=0;i<2;i++){const X=W*(.18+.55*i)+Math.sin(w+i*2)*12,Y=7+i*9+Math.cos(w+i)*3,f=Math.sin(w*2+i*2)*2.5;for(const d of[-1,1]){line(X,Y,X+d*3,Y-f,'#2d3442');line(X+d*3,Y-f,X+d*5,Y-f*.4,'#2d3442')}}
+  for(let i=0;i<Math.min(7,Math.max(3,n));i++){const h=hs[i%n],side=i%2?1:-1,X=h.x-camX+side*(16+i%3*3)+Math.cos(w+i*2.1)*13,Y=h.y-camY-top(h)*.75-12+Math.sin(w*2+i*1.7)*7;
+   if(i%2===0){const f=.35+.65*Math.abs(Math.sin(w*3+i+.4)),c=C[['orange','blue','pink','yellow','violet','red'][i%6]];for(const d of[-1,1]){blade(X,Y,d<0?3.7:-.55,6.5*f,2.8,c,{k:1.4,sharp:.45});blade(X,Y,d<0?2.5:.65,5*f,2.2,c,{k:1.4,sharp:.45})}rect(X,Y-2,1,6,'#2a1c18')}
+   else{const d=Math.cos(w+i*2.1)>0?-1:1;ball(X,Y,2.6,2,['#3a2606','#b97d0a','#f5bd1c','#ffe373']);rect(X-d,Y-2,1,4,'#2a1c10');px(X+3*d,Y,'#1c140c');oval(X-d,Y-(Math.sin(w*5+i+.4)>0?4:3),2,1,'#bcdcf2')}}
+  if(season!==3){const a=hs[0],X=a.x-camX-24+Math.sin(w)*3,Y=a.y-camY+7;oval(X-1,Y+3,6,0,'#9fb86a');ball(X-3,Y,4,3.6,['#3d2113','#7a4524','#a86a3a','#dca468']);px(X-3,Y,'#3d2113');rect(X,Y+1,6,2,'#c9d58c');line(X+5,Y+1,X+7,Y-3,'#c9d58c');px(X+7,Y-4,'#222')}
+  const z=hs[n-1],lx=z.x-camX+16+Math.sin(w)*7,ly=z.y-camY+3;ball(lx,ly,2.6,2,['#4a0a0a','#a81e18','#e0352a','#ff8a70']);rect(lx,ly-2,1,4,'#1a0c0a');px(lx-3,ly,'#1a0c0a')}
+ else for(let i=0;i<10;i++){const h=hs[i%n],X=h.x-camX+Math.sin(w+i*2.4)*14+((i*37)%50-25),Y=h.y-camY-12-(i*17)%Math.max(30,top(h))+Math.cos(w+i)*6;if(Math.sin(w+i*2)>-.4){ball(X,Y,1.3,1.3,['#8fa83a','#d8ee5a','#f6ff9a','#ffffff']);for(const[a,b]of[[2,0],[-2,0],[0,2],[0,-2]])px(X+a,Y+b,'#a8bc48')}}}
 function celebrate(h){const e=plants[h.id];if(!e)return;const t=performance.now()/1000,ph=e.p.h,X=h.x,Y=h.y;for(let i=0;i<(h.state==='grown'?46:18);i++)bits.push({t0:t,x:X+(Math.random()-.5)*12,y:Y-ph*growth(h)*.7,vx:(Math.random()-.5)*46,vy:-20-Math.random()*45,c:i%3?['#17508a','#3f8fd0','#7cc4f0','#e4f6ff']:['#9a5d06','#dc9a0e','#f9ca25','#fff7b0']})}
 function shown(h,now){const a=anim[h.id],g=growth(h);if(!a)return g;const f=clamp((now-a.t0)/(a.dur||1400));if(f>=1){delete anim[h.id];return g}return mix(a.from,g,ease(f))}
 function shownWilt(h,now){const a=anim[h.id],d=wilting(h);if(!a||a.fromD===undefined)return d;return mix(a.fromD,d,ease(clamp((now-a.t0)/(a.dur||1400))))}
@@ -692,7 +710,7 @@ function drawGarden(now){const t=now/1000;setSeason();const L=light(hourNow());n
   for(const v of e.veg)addVeg(v,X+v.dx,Y+v.dy,h.state==='grown'?1:s,h.state==='dead');
   if(seen(X,Y,110))all.push([Y,()=>{fog=0;fogRGB=air;if(s<.07)seed(X,Y,s,.9);else life(e.p,s,t,d)}])}
  all.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());fog=0;
- if(bare){if(bareLife){lifeForms(t);if(season===3&&night<.5)visitors(t)}return x.putImageData(img,0,0)}
+ if(bare){if(bareU!==null)widgetLife(bareU);return x.putImageData(img,0,0)}
  const mask=buf.slice();buf.fill(0);sky(t);const clouds=buf.slice();buf.set(mask);paintSky(L);for(let i=0;i<buf.length;i++)if(clouds[i]&&!mask[i])buf[i]=clouds[i];
  const flying=bits;bits=bits.map(b=>({...b,x:b.x-ox,y:b.y-oy}));lifeForms(t);const alive=new Set(bits.map(b=>b.t0));bits=flying.filter(b=>alive.has(b.t0));fog=0;fogRGB=[0,0,0];
  if(S.set.tags)for(const h of S.habits){const e=plants[h.id];if(!e)continue;const s=growth(h),X=Math.round(h.x)-ox,top=Math.round(h.y)-oy-Math.max(8,e.p.h*ease(ramp(s,.14,.8)))-20,Y=top+Math.sin(t*3+h.seed)*1.5;
@@ -743,7 +761,7 @@ const realState=()=>demo?realSaved:S;
 const newer=(r,l)=>(r.banned&&!l.banned)||(r.banned===l.banned&&(!l.habits.length&&r.habits.length>0||r.updated>l.updated&&(r.habits.length>0||!l.habits.length)));
 
 /* writes are queued so an older garden can never land after a newer one */
-function persist(){if(!session)return writeChain;const who=session;writeChain=writeChain.then(async()=>{if(session!==who)return;saveOK=store.put(VKEY+who.id,await seal(realState(),who))}).catch(()=>{saveOK=false});pushLater();return writeChain}
+function persist(){if(!session)return writeChain;widgetSoon();const who=session;writeChain=writeChain.then(async()=>{if(session!==who)return;saveOK=store.put(VKEY+who.id,await seal(realState(),who))}).catch(()=>{saveOK=false});pushLater();return writeChain}
 function pushLater(){if(!remote||!session)return;clearTimeout(pushTimer);pushTimer=setTimeout(push,900)}
 function note(state,err){syncState=state;syncError=err||'';const e=$('syncnote');if(e)e.textContent=storageText()}
 async function push(){if(!remote||!session)return;if(pushing){pushAgain=true;return}pushing=true;const who=session;note('busy');
@@ -802,7 +820,7 @@ async function submitLock(e){e.preventDefault();if($('lgo').disabled)return;cons
  const b=$('lgo'),label=b.textContent;b.disabled=true;b.textContent='Unlocking…';err('');
  try{const[who,s]=make?await createAccount(user,pass,$('li')?$('li').value.trim():''):await signIn(user,pass);if($('lk').checked)await remember(who);else await forget();$('lockform').reset();startApp(who,s);if(!make)pushLater()}
  catch(x){b.disabled=false;b.textContent=label;err(x.message||'Something went wrong.')}}
-async function logOut(){clearTimeout(pushTimer);await persist();if(remote){clearTimeout(pushTimer);await push()}await forget();session=null;location.reload()}
+async function logOut(){loopRun++;loopSent='';iphone()&&iphone().postMessage({clear:true});clearTimeout(loopTimer);clearTimeout(pushTimer);await persist();if(remote){clearTimeout(pushTimer);await push()}await forget();session=null;location.reload()}
 const storageText=()=>!saveOK?'This browser is blocking storage.':remoteKind==='device'?'locked, on this device only':syncState==='busy'?'saving…':syncState==='error'?'saved here. sync hiccup: '+syncError:'locked & synced ✓';
 const accountCard=()=>`<div class="card me"><div><p>hi, <b>${esc(session?session.user:'')}</b></p><p class="muted" id="syncnote">${storageText()}</p></div><div class="row">${remote?'<button data-lockact="sync">Sync</button>':''}<button data-lockact="out">Log out</button></div></div>`;
 
@@ -954,28 +972,52 @@ let cost=0;
 function frame(now){requestAnimationFrame(frame);if(document.hidden||S.banned||drag||now-drawn<Math.max(cost*3,Object.keys(anim).length||bits.length?50:130))return;drawn=now;
  const t0=performance.now();if(sheetLive)sheetLive(now/1000);else if(view==='garden')drawGarden(now);cost=Math.min(150,performance.now()-t0)}
 function tick(){const key=today()+'/'+seasonNow();const died=settle();if(key!==lastKey||died.length){lastKey=key;if(!sheetState)refresh()}else header()}
-function startApp(who,s){session=who;S=s;demo=false;$('lock').classList.remove('show');$('over').classList.remove('show');const died=settle();lastKey=today()+'/'+seasonNow();go('garden');home();redraw();persist();
+function startApp(who,s){session=who;S=s;setTimeout(widgetSoon);demo=false;$('lock').classList.remove('show');$('over').classList.remove('show');const died=settle();lastKey=today()+'/'+seasonNow();go('garden');home();redraw();persist();
  if(!S.intro&&!S.banned)intro();else if(died.length&&!S.banned)openSheet(`<h2>Oh no.</h2><p>${died.map(h=>esc(h.name)).join(', ')} didn’t make it. Two days is a long time for a plant.</p><p class="warn">−${died.length} point${died.length>1?'s':''} · ${S.points} left</p><button class="primary wide" data-act="close">Back to the garden</button>`);
  new ResizeObserver(()=>{if(view==='garden'&&!S.banned){layout();clampCam();redraw()}}).observe($('v-garden'));
  setInterval(tick,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();pull()}});requestAnimationFrame(frame)}
-/* for the home screen widget: unlocks the garden and returns only the garden and its visitors, on a see-through
-   picture made to the widget's exact pixels. It never writes back to the sheet. */
-let bare=false,bareLife=false;
+/* ---------- widgets: the garden alone, packed to fit the widget so the plants stay big ---------- */
+let bare=false,bareU=null;
+/* sets the plants out in however many rows lets them be drawn largest. Only for the picture; the garden itself is not moved */
+function arrange(list,PW,PH){const item=h=>{const s=Math.max(.3,growth(h)),t=Math.max(26,tall(h)*s);return{h,t,w:Math.max(58,t*.92)}},items=list.map(item);let best=null;
+ for(let rows=1;rows<=Math.min(4,items.length);rows++){const per=Math.ceil(items.length/rows),lines=[];for(let i=0;i<items.length;i+=per)lines.push(items.slice(i,i+per));
+  const wide=Math.max(...lines.map(l=>l.reduce((a,b)=>a+b.w,0))),high=lines.reduce((a,l)=>a+Math.max(...l.map(i=>i.t))+24,0),k=Math.min(PW/wide,PH/high);if(!best||k>best.k*1.03)best={k,lines,wide}}
+ let y=0;best.lines.forEach((l,n)=>{y+=Math.max(...l.map(i=>i.t))+(n?24:0);let X=(best.wide-l.reduce((a,b)=>a+b.w,0))/2;l.forEach((i,m)=>{i.h.x=Math.round(X+i.w/2);i.h.y=Math.round(y+(m%2?5:-2));X+=i.w})})}
+/* draws one moment of the garden for a widget PW by PH screen pixels, onto a picture outW wide */
+function widgetFrame(PW,PH,u,outW,opaque){const keep={S,W,H,Z,camX,camY,anim,bits,ghost,cw:cv.width,ch:cv.height},most=PW<PH*1.5?(PH>600?12:6):8;
+ const alive=S.habits.filter(h=>h.state!=='dead'),pool=(alive.length?alive:S.habits),shown_=pool.length>most?[...pool].sort((a,b)=>tall(b)*growth(b)-tall(a)*growth(a)).slice(0,most):pool;
+ S={...S,set:{...S.set,white:true,tags:false},habits:[...shown_].sort((a,b)=>a.y-b.y||a.x-b.x).map(h=>({...h}))};
+ try{bare=true;anim={};bits=[];ghost=null;SUP=1;arrange(S.habits,PW,PH);rebuild();
+  const shoot=(w,h,cx,cy,life,sway)=>{Z=1;W=w;H=h;cv.width=W*SUP;cv.height=H*SUP;camX=cx;camY=cy;bgKey='';bareU=life;drawGarden((100+sway)*1000)};
+  /* first find where the plants really are */
+  const[L,R,T,B]=bounds();shoot(Math.ceil(R-L),Math.ceil(B-T),L,T,null,0);
+  const d=x.getImageData(0,0,W,H).data;let l=W,r=0,t=H,b=0;for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(d[(j*W+i)*4+3]){l=Math.min(l,i);r=Math.max(r,i);t=Math.min(t,j);b=Math.max(b,j)}
+  l-=4;r+=4;t-=12;b+=2;if(r-l<104){const m=(104-(r-l))/2;l-=m;r+=m}
+  /* k = screen pixels per garden pixel */
+  const k=Math.min(6.5,PW/(r-l+1),PH/(b-t+1)),w=Math.ceil(PW/k),h=Math.ceil(PH/k),f=outW/PW,K=k*f;SUP=Math.max(2,Math.min(4,Math.ceil(K)));
+  shoot(w,h,Math.round(L+(l+r+1)/2-w/2),Math.round(T+(t+b+1)/2-h/2),u,2.4*Math.sin(Math.PI*2*u));
+  const n=Math.max(1,Math.ceil(K/SUP)),big=document.createElement('canvas'),out=document.createElement('canvas');
+  big.width=cv.width*n;big.height=cv.height*n;const g=big.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,big.width,big.height);
+  out.width=Math.round(PW*f);out.height=Math.round(PH*f);const o=out.getContext('2d');if(opaque){o.fillStyle='#fff';o.fillRect(0,0,out.width,out.height)}o.imageSmoothingEnabled=true;o.imageSmoothingQuality='high';
+  o.drawImage(big,(out.width-w*K)/2,(out.height-h*K)/2,w*K,h*K);return out.toDataURL('image/png').split(',')[1]}
+ finally{bare=false;bareU=null;SUP=1;({S,W,H,Z,camX,camY,anim,bits,ghost}=keep);cv.width=keep.cw;cv.height=keep.ch;bgKey='';if(session&&!S.banned){rebuild();redraw()}}}
+/* the Scriptable widget: unlocks the garden and returns one still, see-through picture. It never writes back to the sheet. */
 window.gardenPicture=async(user,pass,size)=>{await findStorage();const[,s]=await signIn(String(user).trim().toLowerCase(),pass);S=s;demo=false;quiet=true;settle();quiet=false;
  if(S.banned)return{banned:true};if(!S.habits.length)return{empty:true};
- bare=true;S.set.white=true;S.set.tags=false;anim={};bits=[];ghost=null;rebuild();
- const PW=Math.round(size&&size.w||1000),PH=Math.round(size&&size.h||1000),pad=Math.round(Math.min(PW,PH)*.04),now=Date.now()%1e8;
- const shoot=(w,h,cx,cy,life)=>{Z=1;W=w;H=h;cv.width=W;cv.height=H;camX=cx;camY=cy;bgKey='';bareLife=life;drawGarden(now)};
- /* first find where the plants really are */
- const[L,R,T,B]=bounds();shoot(Math.ceil(R-L),Math.ceil(B-T),L,T,false);
- const d=x.getImageData(0,0,W,H).data;let l=W,r=0,t=H,b=0;for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(d[(j*W+i)*4+3]){l=Math.min(l,i);r=Math.max(r,i);t=Math.min(t,j);b=Math.max(b,j)}
- /* k = screen pixels per garden pixel. Never more than 3, so a young garden stays small and fine instead of blown up */
- const k=Math.min(3,(PW-2*pad)/(r-l+1),(PH-2*pad)/(b-t+1)),w=Math.ceil(PW/k),h=Math.ceil(PH/k);
- shoot(w,h,Math.round(L+(l+r+1)/2-w/2),Math.round(T+(t+b+1)/2-h/2),true);
- const n=Math.max(1,Math.ceil(k)),big=document.createElement('canvas'),out=document.createElement('canvas');
- big.width=w*n;big.height=h*n;const g=big.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,w*n,h*n);
- out.width=PW;out.height=PH;const o=out.getContext('2d');o.imageSmoothingEnabled=n!==k;o.imageSmoothingQuality='high';o.drawImage(big,(PW-w*k)/2,(PH-h*k)/2,w*k,h*k);
- return{png:out.toDataURL('image/png').split(',')[1]}};
+ const PW=Math.round(size&&size.w||1000),PH=Math.round(size&&size.h||1000);return{png:widgetFrame(PW,PH,(Date.now()/9e5)%1,PW,false)}};
+/* the HabitGarden iPhone app: whenever the garden changes, hand it a short loop of frames for each widget size.
+   Frames are kept small enough in total for an iPhone widget to hold them. */
+const FRAMES={small:[12,280000],medium:[10,400000],large:[10,460000]};
+const iphone=()=>window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.garden;
+let loopTimer=null,loopRun=0,loopSent='';
+function widgetSoon(){if(!iphone())return;clearTimeout(loopTimer);loopTimer=setTimeout(sendLoops,3000)}
+async function sendLoops(){const run=++loopRun,app=iphone(),sizes=window.HABIT_WIDGET;if(!app||!sizes||demo)return;if(!session||S.banned||!S.habits.length){loopSent='';return app.postMessage({clear:true})}
+ const now=JSON.stringify([session.user,seasonNow(),nightOf(light(hourNow()).h)>.5,S.habits.map(h=>[h.id,h.checks.length,h.state,missed(h)>0])]);if(now===loopSent)return;
+ for(const[name,[count,cap]]of Object.entries(FRAMES)){const z=sizes[name];if(!z)continue;const outW=Math.round(z.w*Math.min(1,Math.sqrt(cap/(z.w*z.h)))),frames=[];
+  for(let i=0;i<count;i++){await new Promise(ok=>setTimeout(ok,60));if(run!==loopRun||!session||demo)return;frames.push(widgetFrame(z.w,z.h,i/count,outW,true))}
+  app.postMessage({size:name,frames})}
+ loopSent=now}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session)widgetSoon()});
 async function boot(){await findStorage();const who=await recall(),local=who&&who.id&&store.get(VKEY+who.id);
  if(sealed(local))try{const s=clean(await open_(local,who));startApp(who,s);pull();return}catch(e){await forget()}
  lockMode=Object.keys((()=>{try{return localStorage}catch(e){return{}}})()).some(k=>k.startsWith(VKEY))?'in':'new';showLock()}
