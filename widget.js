@@ -4,14 +4,35 @@ const SITE = 'https://sktkd.github.io/habit-garden/'
 const USER = 'habitgarden.user', PASS = 'habitgarden.pass'
 const fm = FileManager.local()
 const file = name => fm.joinPath(fm.documentsDirectory(), 'habitgarden-' + name)
-const PICTURE = file('garden.png')
+const forget = () => ['small', 'medium', 'large', 'extraLarge'].forEach(s => drop(file('garden-' + s + '.png')))
 const drop = p => { if (fm.fileExists(p)) fm.remove(p) }
 
+// Widget sizes and positions per screen height.
+// Positions from Max Zeryck's transparent widget script (MIT licence).
+const PHONES = {
+  2532: { small: 474, medium: 1014, large: 1062, left: 78, right: 618, top: 231, middle: 819, bottom: 1407 },
+  2556: { small: 474, medium: 1017, large: 1062, left: 81, right: 624, top: 240, middle: 828, bottom: 1416 },
+  2622: { small: 486, medium: 1032, large: 1098, left: 87, right: 633, top: 261, middle: 872, bottom: 1485 },
+  2796: { small: 510, medium: 1092, large: 1146, left: 98, right: 681, top: 252, middle: 888, bottom: 1524 },
+  2868: { small: 510, medium: 1092, large: 1146, left: 114, right: 696, top: 276, middle: 912, bottom: 1548 }
+}
+// The widget's size in real screen pixels, so the garden is drawn sharp, never stretched.
+function pixels(size) {
+  const screen = Device.screenResolution()
+  const wide = Math.min(screen.width, screen.height), tall = Math.max(screen.width, screen.height)
+  const p = PHONES[tall] || { small: wide * 0.41, medium: wide * 0.87, large: wide * 0.91 }
+  return {
+    w: Math.round(size === 'small' ? p.small : p.medium),
+    h: Math.round(size === 'large' || size === 'extraLarge' ? p.large : p.small)
+  }
+}
+
 // Opens your site in a hidden web view and unlocks the garden there, on this phone.
-async function fetchGarden() {
+async function fetchGarden(size) {
+  const PICTURE = file('garden-' + size + '.png')
   const web = new WebView()
   await web.loadURL(SITE)
-  const login = JSON.stringify([Keychain.get(USER), Keychain.get(PASS)])
+  const login = JSON.stringify([Keychain.get(USER), Keychain.get(PASS), pixels(size)])
   const out = JSON.parse(await web.evaluateJavaScript(`(async () => {
     try {
       for (let i = 0; i < 50 && !window.gardenPicture; i++) await new Promise(r => setTimeout(r, 200))
@@ -19,29 +40,39 @@ async function fetchGarden() {
     } catch (e) { completion(JSON.stringify({ error: String(e.message || e) })) }
   })(); null`, true))
   if (out.png) fm.write(PICTURE, Data.fromBase64String(out.png))
-  else if (!out.error) drop(PICTURE)
+  else if (!out.error) forget()
   return out
 }
 
 async function build(size) {
   const widget = new ListWidget()
   widget.url = SITE
-  widget.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000)
-  widget.setPadding(6, 6, 6, 6)
+  widget.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000)
   const wall = file('wall-' + size + '.png')
-  if (fm.fileExists(wall)) widget.backgroundImage = fm.readImage(wall)
-  else widget.backgroundColor = Color.white()
+  const PICTURE = file('garden-' + size + '.png')
+  widget.backgroundColor = Color.white()
   let note = 'open Scriptable to log in'
   if (Keychain.contains(USER)) {
     let out
-    try { out = await fetchGarden() } catch (e) { out = { error: String(e) } }
+    try { out = await fetchGarden(size) } catch (e) { out = { error: String(e) } }
     note = out.banned ? 'the garden gate is shut' : out.empty ? 'tap to plant ✿' : out.error || 'no garden yet'
   }
+  // wallpaper piece (if see-through) with the garden painted on top, pixel for pixel
+  const { w, h } = pixels(size)
+  const canvas = new DrawContext()
+  canvas.size = new Size(w, h)
+  canvas.respectScreenScale = false
+  canvas.opaque = false
+  if (fm.fileExists(wall)) canvas.drawImageInRect(fm.readImage(wall), new Rect(0, 0, w, h))
+  else {
+    canvas.setFillColor(Color.white())
+    canvas.fillRect(new Rect(0, 0, w, h))
+  }
   if (fm.fileExists(PICTURE)) {
-    const picture = widget.addImage(fm.readImage(PICTURE))
-    picture.centerAlignImage()
-    picture.applyFittingContentMode()
+    canvas.drawImageInRect(fm.readImage(PICTURE), new Rect(0, 0, w, h))
+    widget.backgroundImage = canvas.getImage()
   } else {
+    if (fm.fileExists(wall)) widget.backgroundImage = canvas.getImage()
     const text = widget.addText(note)
     text.centerAlignText()
     text.font = Font.mediumSystemFont(12)
@@ -77,8 +108,8 @@ async function logIn() {
   if (await a.present() !== 0) return
   Keychain.set(USER, a.textFieldValue(0).trim())
   Keychain.set(PASS, a.textFieldValue(1))
-  drop(PICTURE)
-  const out = await fetchGarden()
+  forget()
+  const out = await fetchGarden('medium')
   if (out.error) {
     Keychain.remove(USER)
     Keychain.remove(PASS)
@@ -88,14 +119,6 @@ async function logIn() {
 }
 
 // "See-through": the widget wears the matching piece of your wallpaper.
-// Positions from Max Zeryck's transparent widget script (MIT licence).
-const PHONES = {
-  2532: { small: 474, medium: 1014, large: 1062, left: 78, right: 618, top: 231, middle: 819, bottom: 1407 },
-  2556: { small: 474, medium: 1017, large: 1062, left: 81, right: 624, top: 240, middle: 828, bottom: 1416 },
-  2622: { small: 486, medium: 1032, large: 1098, left: 87, right: 633, top: 261, middle: 872, bottom: 1485 },
-  2796: { small: 510, medium: 1092, large: 1146, left: 98, right: 681, top: 252, middle: 888, bottom: 1524 },
-  2868: { small: 510, medium: 1092, large: 1146, left: 114, right: 696, top: 276, middle: 912, bottom: 1548 }
-}
 async function seeThrough() {
   await tell('First, a screenshot', 'Long-press your home screen, swipe to the empty page at the far right, and take a screenshot. Then pick it here.')
   const shot = await Photos.fromLibrary()
@@ -125,12 +148,17 @@ if (config.runsInWidget) {
 } else {
   const choice = await ask('HabitGarden widget', ['Log in', 'Preview', 'Make it see-through', 'Back to white', 'Log out'])
   if (choice === 0) await logIn()
-  if (choice === 1) await (await build('medium')).presentMedium()
+  if (choice === 1) {
+    const s = await ask('Preview which size?', ['Small', 'Medium', 'Large'])
+    if (s === 0) await (await build('small')).presentSmall()
+    if (s === 1) await (await build('medium')).presentMedium()
+    if (s === 2) await (await build('large')).presentLarge()
+  }
   if (choice === 2) await seeThrough()
   if (choice === 3) ['small', 'medium', 'large'].forEach(s => drop(file('wall-' + s + '.png')))
   if (choice === 4) {
     if (Keychain.contains(USER)) { Keychain.remove(USER); Keychain.remove(PASS) }
-    drop(PICTURE)
+    forget()
   }
 }
 Script.complete()
