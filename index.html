@@ -46,7 +46,7 @@ main{flex:1;min-height:0;position:relative}
 #v-garden:has(#hint[style*="none"]) #fit{bottom:10px}
 #hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#fffffff0;color:#767676;border:1px solid #e9e9e9;border-radius:30px;padding:6px 14px;font-size:11px;white-space:nowrap;pointer-events:none}
 nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--card);padding:5px 6px calc(5px + env(safe-area-inset-bottom))}
-nav button{border:0;background:none;padding:6px 0;min-width:0;font-size:10px;color:var(--dim);min-height:46px;position:relative}
+nav button{border:0;background:none;padding:6px 0 9px;min-width:0;font-size:10px;color:var(--dim);min-height:46px;position:relative}
 nav button.sel{color:var(--ink);font-weight:700}
 nav button.sel::after{content:'';position:absolute;left:50%;bottom:1px;width:18px;height:2px;margin-left:-9px;background:var(--ink)}
 nav b{display:block;font:400 17px/1.15 var(--head);color:inherit;white-space:nowrap}
@@ -95,15 +95,15 @@ button.date.off{color:#c9c9c9}
 .mystery canvas{width:76px;height:82px;image-rendering:pixelated;flex:none}
 #demo{border-top:1px solid var(--line);padding:7px 14px 5px;font-family:var(--cal)}
 #demo[hidden]{display:none}
-#demo .between{align-items:center}
+#dday{font-size:12px;min-width:48px}
 #demo button{font-size:11px;min-height:32px;padding:4px 10px}
 #drange{flex:1;min-width:0;height:34px;accent-color:var(--ink);touch-action:none}
 .drow{display:flex;align-items:center;gap:8px;margin:4px 0}
 #demo .drow button{width:38px;padding:0;flex:none}
-.seasons{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-#demo .seasons button{padding:2px;border-radius:30px;min-height:30px}
+.seasons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+#demo .seasons button{font-size:10.5px;padding:2px 0;border-radius:30px;min-height:30px}
 #demo .seasons button.on,#demo button.on{background:var(--ink);color:#fff}
-#demo:not([hidden])~#toast{bottom:224px}
+#demo:not([hidden])~#toast{bottom:160px}
 .bar{height:6px;background:var(--line);border-radius:6px;margin-bottom:14px;overflow:hidden}.bar div{height:100%;background:var(--green)}
 .mine{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .mine button{display:flex;flex-direction:column;align-items:center;padding:6px 6px 9px;border-radius:12px;min-width:0}
@@ -153,7 +153,26 @@ label.f{display:block;margin:12px 0 5px;font-weight:700;font-size:11px}
 #lock .keep{display:flex;gap:8px;align-items:center;margin:12px 0;font-size:12px;min-height:32px}
 #lock .keep input{width:18px;height:18px;accent-color:var(--ink)}
 #lock .warn{margin:8px 0;min-height:0}
-ol{padding-left:20px}li{margin:6px 0}
+ul.rules{list-style:none;margin:12px 0 16px}
+.rules li{position:relative;padding:7px 0 7px 22px}
+.rules li::before{content:'✿';position:absolute;left:0;color:#d45a7c}
+.rules b{font:400 19px/1.2 var(--head);display:block}
+.credit{text-align:center;color:var(--dim);font-size:11px;margin-top:18px}
+.center{text-align:center;margin-top:10px}
+.sub{margin-bottom:8px}
+.bloom{display:block;width:72px;height:72px;margin:0 0 6px -6px;image-rendering:pixelated;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(4deg)}}
+.chips #hd{width:74px;min-height:36px;border-radius:30px;padding:4px 8px;text-align:center}
+.me{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.me>div:first-child{min-width:0;overflow-wrap:anywhere}
+.fold{padding:0 0 14px}
+.plus::after{content:'+';color:var(--dim);font-size:17px}
+details[open]>summary .plus::after{content:'−'}
+details.all{margin-top:18px}
+details.all details summary b{font-size:17px}
+details.all details:last-child{border:0}
+.day{margin-top:14px;font-family:var(--cal)}
+button.link.quit{display:block;margin:10px auto 0;color:var(--red)}
 a.btn{display:inline-block;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -169,18 +188,18 @@ a.btn{display:inline-block;padding:10px 12px;border:1.5px solid var(--line);bord
 <section class="view" id="v-cal"></section>
 <section class="view" id="v-shed"></section>
 </main>
-<div id="demo" hidden><div class="between"><b id="dday"></b><div class="row"><button id="dauto"></button><button id="exitdemo">Exit demo</button></div></div><div class="drow"><button id="dback" aria-label="Play in reverse">◀</button><input type="range" id="drange" min="0" max="150" step="1" value="0" aria-label="Demo day"><button id="dplay" aria-label="Play forward">▶</button></div><div class="seasons" role="group" aria-label="Season"><button data-season="-1">Auto</button><button data-season="0">Spring</button><button data-season="1">Summer</button><button data-season="2">Autumn</button><button data-season="3">Winter</button></div></div>
+<div id="demo" hidden><div class="drow"><b id="dday"></b><button id="dback" aria-label="Play in reverse">◀</button><input type="range" id="drange" min="0" max="150" step="1" value="0" aria-label="Demo day"><button id="dplay" aria-label="Play forward">▶</button><button id="exitdemo" aria-label="Exit demo">✕</button></div><div class="seasons" role="group" aria-label="Season"><button data-season="-1">Auto</button><button data-season="0">Spring</button><button data-season="1">Summer</button><button data-season="2">Autumn</button><button data-season="3">Winter</button><button id="dauto"></button></div></div>
 <nav>
-<button data-v="garden" class="sel"><b>Garden</b>plant</button>
-<button data-v="today"><b>Today</b>punch<span id="badge" hidden></span></button>
-<button data-v="dex"><b>Plants</b>collection</button>
-<button data-v="cal"><b>Calendar</b>history</button>
-<button data-v="shed"><b>Shed</b>settings</button>
+<button data-v="garden" class="sel"><b>Garden</b></button>
+<button data-v="today"><b>Today</b><span id="badge" hidden></span></button>
+<button data-v="dex"><b>Plants</b></button>
+<button data-v="cal"><b>Calendar</b></button>
+<button data-v="shed"><b>Shed</b></button>
 </nav>
 <div id="shade"><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 <div id="lock"></div>
-<div id="over" class="show"><h2>Opening your garden…</h2></div>
+<div id="over" class="show"><h2>Watering things…</h2></div>
 </div>
 <script>
 let season=3,night=0,theme,deco,airRGB=[255,255,255];
@@ -502,27 +521,27 @@ let punched=null,cardMonth={};
 /* any day from planting up to today can be punched, in any order; the hole lands where you tap */
 function punch(id,day,pos){const h=S.habits.find(h=>h.id===id);if(S.banned||!h)return;settle();if(S.banned||h.state==='dead')return refresh();if(h.state!=='growing'||day<h.start||day>today()||h.checks.includes(day))return;
  const from=growth(h),late=day<today();h.checks.push(day);h.checks.sort((a,b)=>a-b);h.at={...h.at,[day]:pos||[0,0]};h.last=day;
- let msg=late?'Punched '+fmt(day)+'.':'Punched. Your plant grew a little.';
- if(h.checks.length>=h.days){h.state='grown';h.end=today();S.points++;addLog(today(),'“'+h.name+'” fully bloomed. +1 point');msg='Full bloom! You earned +1 point.'}
+ let msg=late?'Caught up on '+fmt(day)+'.':'Punch! It grew a bit.';
+ if(h.checks.length>=h.days){h.state='grown';h.end=today();S.points++;addLog(today(),'“'+h.name+'” fully bloomed. +1 point');msg='Full bloom!! +1 point'}
  punched={id,day};clearTimeout(punch.t);punch.t=setTimeout(()=>punched=null,900);
  save();anim[id]={from,t0:performance.now()};celebrate(h);buzz(h.state==='grown'?[45,40,70,60,120]:[45,35,70]);clack();refresh();if(h.state!=='grown')toast(msg);
  if(h.state==='grown')setTimeout(()=>{if(S.habits.includes(h)&&h.state==='grown')reveal(h)},1100)}
-function reveal(h){const times=caught().get(species(h.seed).no)?.length||1;$('toast').classList.remove('show');openSheet(`<p class="muted" style="text-align:center">“${esc(h.name)}” has bloomed into</p><h2 style="text-align:center;font-size:36px">${species(h.seed).name}</h2><canvas class="big" id="rv"></canvas><p class="muted" style="text-align:center;margin-bottom:12px">${num(species(h.seed).no)} · ${times>1?'you have grown this one '+times+' times':'new in your collection'} · +1 point</p><button class="primary wide" data-act="close">Keep it in my garden</button>`);sheetLive=t=>portrait($('rv'),{seed:h.seed,days:60},1,0,t);sheetLive(0)}
+function reveal(h){const times=caught().get(species(h.seed).no)?.length||1;$('toast').classList.remove('show');openSheet(`<p class="muted" style="text-align:center">ta-da! “${esc(h.name)}” turned into</p><h2 style="text-align:center;font-size:36px">${species(h.seed).name}</h2><canvas class="big" id="rv"></canvas><p class="muted" style="text-align:center;margin-bottom:12px">${times>1?'grown ×'+times:'new find'} · +1 point</p><button class="primary wide" data-act="close">Keep it</button>`);sheetLive=t=>portrait($('rv'),{seed:h.seed,days:60},1,0,t);sheetLive(0)}
 let audio=null;
 function clack(){if(!S.set.buzz)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume();const n=audio.sampleRate*.09|0,bf=audio.createBuffer(1,n,audio.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++){const t=i/audio.sampleRate;d[i]=(Math.random()*2-1)*Math.exp(-t*140)*.5+Math.sin(t*6.283*115)*Math.exp(-t*55)*.55+(t>.045?(Math.random()*2-1)*Math.exp(-(t-.045)*220)*.28:0)}const s=audio.createBufferSource();s.buffer=bf;s.connect(audio.destination);s.start()}catch(e){}}
 function unpunch(id,day){const h=S.habits.find(h=>h.id===id);if(S.banned||!h||h.state==='dead'||!h.checks.includes(day))return;
  const left=h.checks.filter(d=>d!==day),from=left.length?left[left.length-1]:h.start;
- if(today()-from-1>=2)return toast('Removing that would leave two missed days and kill the plant.');
+ if(today()-from-1>=2)return toast('Can’t undo that one, the plant would die.');
  if(h.state==='grown'){h.state='growing';delete h.end;S.points--;S.log=S.log.filter(l=>!l.text.startsWith('“'+h.name+'” fully'))}
- h.checks=left;if(h.at)delete h.at[day];save();refresh();toast('Punch on '+fmt(day)+' removed.')}
+ h.checks=left;if(h.at)delete h.at[day];save();refresh();toast('Un-punched '+fmt(day)+'.')}
 /* a finished card is closed, except to take back the punch that finished it, on the same day */
 const removable=(h,day)=>h.state==='growing'||(h.state==='grown'&&h.end===today()&&h.last===day);
 let armed=null;
 function tapDate(el,e){const h=S.habits.find(h=>h.id===el.dataset.id),day=+el.dataset.date;if(!h||S.banned)return;
- if(h.checks.includes(day)){if(!removable(h,day))return toast(h.state==='dead'?'This plant has died.':'This card is complete.');
-  if(armed&&armed.key===h.id+day&&Date.now()-armed.t<3000){armed=null;return unpunch(h.id,day)}armed={key:h.id+day,t:Date.now()};return toast('Tap the hole again to remove it.')}
- if(h.state==='dead')return toast('This plant has died.');if(h.state==='grown')return toast('This card is complete.');
- if(day>today())return toast('That day hasn’t happened yet.');if(day<h.start)return toast('This habit was planted on '+fmt(h.start)+'.');
+ if(h.checks.includes(day)){if(!removable(h,day))return toast(h.state==='dead'?'This one’s gone.':'All done already!');
+  if(armed&&armed.key===h.id+day&&Date.now()-armed.t<3000){armed=null;return unpunch(h.id,day)}armed={key:h.id+day,t:Date.now()};return toast('Tap again to un-punch.')}
+ if(h.state==='dead')return toast('This one’s gone.');if(h.state==='grown')return toast('All done already!');
+ if(day>today())return toast('No time travel yet.');if(day<h.start)return toast('It wasn’t planted yet that day.');
  let pos=[0,0];if(e.detail){const b=el.getBoundingClientRect(),lim=v=>Math.round(Math.max(-7,Math.min(7,v)));pos=[lim(e.clientX-b.left-b.width/2),lim(e.clientY-b.top-b.height/2)]}punch(h.id,day,pos)}
 const freeRemove=h=>h.state==='dead'||(h.state==='growing'&&!h.checks.length&&h.start===today());
 function uproot(id){const h=S.habits.find(h=>h.id===id);if(!h||h.state==='grown'||S.banned)return;
@@ -555,7 +574,7 @@ function centre(){const[L,R,T,B]=bounds();if(!S.habits.length){camX=100-W/2;camY
 function home(){Z=1;layout();const h1=homeH();camX=100-W/2;camY=-Math.round(h1*.45);clampCam()}
 function seeAll(){if(Z>minZ()+.02){Z=minZ();layout();centre()}else{const c=[camX+W/2,camY+H/2];Z=Math.max(1,minZ());layout();camX=c[0]-W/2;camY=c[1]-H/2;clampCam()}redraw()}
 function redraw(){if(view==='garden'&&!S.banned)drawGarden(performance.now());viewBar()}
-function viewBar(){const[L,R,T,B]=bounds(),big=fitZ()<.995,b=$('fit');b.hidden=!big;b.textContent=Z>minZ()+.02?'See whole garden':'Zoom back in'}
+function viewBar(){const[L,R,T,B]=bounds(),big=fitZ()<.995,b=$('fit');b.hidden=!big;b.textContent=Z>minZ()+.02?'see it all':'zoom in'}
 function zoomAt(z,fx,fy){const wx=camX+fx*W,wy=camY+fy*H;Z=z;layout();camX=wx-fx*W;camY=wy-fy*H;clampCam();redraw()}
 
 function plantFor(h){setSeason();const th=heightFor(h.days)*(.9+(h.seed%97)/97*.18),p=oddMake(h.seed,0,0,th/HEIGHT.odd);p.h=th;p.fog=0;return p}
@@ -676,13 +695,13 @@ function portrait(target,h,s,d,t){if(!target)return;setSeason();const w=140,ht=1
 const num=n=>'#'+String(n).padStart(3,'0');
 function caught(){const m=new Map();for(const h of S.habits)if(h.state==='grown'){const n=species(h.seed).no;if(!m.has(n))m.set(n,[]);m.get(n).push(h)}for(const v of m.values())v.sort((a,b)=>a.end-b.end);return m}
 function renderDex(){const m=caught(),mine=[...m.keys()].sort((a,b)=>a-b),growing=S.habits.filter(h=>h.state==='growing').length;
- $('v-dex').innerHTML=`<h2>My plants</h2><p class="muted" style="margin-bottom:10px">${mine.length} of ${TOTAL} collected${growing?' · '+growing+' mystery seed'+(growing>1?'s':'')+' growing':''}</p><div class="bar"><div style="width:${100*mine.length/TOTAL}%"></div></div>
- ${mine.length?'<div class="mine">'+mine.map(n=>`<button data-dex="${n}"><canvas data-por="${m.get(n)[0].seed}"></canvas><span class="dn">${num(n)}${m.get(n).length>1?' · ×'+m.get(n).length:''}</span><span class="accname">${speciesNo(n).name}</span></button>`).join('')+'</div>':'<p class="empty">No blooms yet. Grow a seed to full bloom and it joins your collection.</p>'}
- <h3 style="margin:20px 0 4px">Plant index</h3>${FORMS.map((f,fi)=>{const got=mine.filter(n=>speciesNo(n).form===fi).length;return`<details data-fam="${fi}"${openFam.has(fi)?' open':''}><summary><b>${f} family</b><span class="muted">${got} / 16</span></summary><div class="index">${STRAINS.map((_,i)=>{const n=fi*16+i+1,has=m.has(n),sp=speciesNo(n);return has?`<button data-dex="${n}" class="has"><i style="background:${sp.c[2]}"></i><span class="dn">${num(n)}</span>${sp.name.split(' ')[0]}</button>`:`<div><i></i><span class="dn">${num(n)}</span>???</div>`}).join('')}</div></details>`}).join('')}`;
+ $('v-dex').innerHTML=`<h2>My plants</h2><p class="muted sub">${mine.length} of ${TOTAL} found</p>
+ ${mine.length?'<div class="mine">'+mine.map(n=>`<button data-dex="${n}"><canvas data-por="${m.get(n)[0].seed}"></canvas><span class="accname">${speciesNo(n).name}</span>${m.get(n).length>1?`<span class="dn">×${m.get(n).length}</span>`:''}</button>`).join('')+'</div>':'<p class="empty">Empty shelf. Bloom a plant and it moves in.</p>'}
+ <details data-fam="-1" class="all"${openFam.has(-1)?' open':''}><summary><b>All ${TOTAL}</b><span class="muted">peek</span></summary>${FORMS.map((f,fi)=>{const got=mine.filter(n=>speciesNo(n).form===fi).length;return`<details data-fam="${fi}"${openFam.has(fi)?' open':''}><summary><b>${f}</b><span class="muted">${got}/16</span></summary><div class="index">${STRAINS.map((_,i)=>{const n=fi*16+i+1,has=m.has(n),sp=speciesNo(n);return has?`<button data-dex="${n}" class="has"><i style="background:${sp.c[2]}"></i>${sp.name.split(' ')[0]}</button>`:`<div><i></i>???</div>`}).join('')}</div></details>`}).join('')}</details>`;
  $('v-dex').querySelectorAll('[data-por]').forEach(c=>portrait(c,{seed:+c.dataset.por,days:60},1,0,0));
  $('v-dex').querySelectorAll('details').forEach(d=>d.ontoggle=()=>openFam[d.open?'add':'delete'](+d.dataset.fam))}
 const openFam=new Set();
-function dexSheet(n){const hs=caught().get(n);if(!hs)return;const sp=speciesNo(n),h=hs[0];openSheet(`<div class="between"><div><p class="muted">${num(n)} · ${FORMS[sp.form]} family</p><h2>${sp.name}</h2></div><button data-act="close" aria-label="Close">✕</button></div><canvas class="big" id="dx"></canvas>${hs.map(h=>`<div class="muted">Grown by “${esc(h.name)}” · ${h.days} days · bloomed ${fmt(h.end)}</div>`).join('')}`);sheetLive=t=>portrait($('dx'),{seed:h.seed,days:60},1,0,t);sheetLive(0)}
+function dexSheet(n){const hs=caught().get(n);if(!hs)return;const sp=speciesNo(n),h=hs[0];openSheet(`<div class="between"><div><p class="muted">${num(n)} · ${FORMS[sp.form]} family</p><h2>${sp.name}</h2></div><button data-act="close" aria-label="Close">✕</button></div><canvas class="big" id="dx"></canvas>${hs.map(h=>`<div class="muted">from “${esc(h.name)}” · ${h.days} days</div>`).join('')}`);sheetLive=t=>portrait($('dx'),{seed:h.seed,days:60},1,0,t);sheetLive(0)}
 
 /* ---------- private accounts ----------
    The password never leaves this page. It is stretched into two separate keys: one encrypts the
@@ -738,36 +757,36 @@ const PLAIN=['habit-garden-v1','habit-garden-demo','habit-garden-demo2','habit-g
 const unencrypted=()=>{const l=store.get(KEY);return valid(l)?l:valid(oldCloudGarden)?oldCloudGarden:null};
 const wipePlain=()=>{for(const k of PLAIN)try{localStorage.removeItem(k)}catch(e){}};
 
-async function createAccount(user,pass,invite){const who=await derive(user,pass);const here=store.get(VKEY+who.id);let kept=null;if(sealed(here)){if(remote)try{kept=await open_(here,who)}catch(e){}if(!kept)throw new Error('That name already has a garden on this device. Log in instead.')}
+async function createAccount(user,pass,invite){const who=await derive(user,pass);const here=store.get(VKEY+who.id);let kept=null;if(sealed(here)){if(remote)try{kept=await open_(here,who)}catch(e){}if(!kept)throw new Error('That name has a garden here already. Log in instead.')}
  const old=kept||unencrypted(),s=old?clean(old):fresh();if(old)s.updated=Date.now();const blob=await seal(s,who);if(remote)await remote.register(who,blob,invite);
  if(!store.put(VKEY+who.id,blob)&&!remote)throw new Error('This browser is blocking storage, so nothing could be saved.');wipePlain();return[who,s]}
 async function signIn(user,pass){const who=await derive(user,pass),local=store.get(VKEY+who.id);let mine=null,far=null,offline=null;
  if(sealed(local))try{mine=await open_(local,who)}catch(e){}
- if(remote)try{const b=await remote.login(who);if(sealed(b))far=await open_(b,who)}catch(e){if(!e.offline){if(mine&&remoteKind==='sheet'&&/Wrong username/.test(e.message))throw new Error('This garden is only on this device so far. Choose Create account with the same name and password to add it to the sheet.');throw e}offline=e}
- if(!mine&&!far){if(offline)throw offline;throw new Error(sealed(local)?'Wrong username or password.':remoteKind==='device'?'No garden for that login on this device. Check it, or create an account.':'Wrong username or password.')}
+ if(remote)try{const b=await remote.login(who);if(sealed(b))far=await open_(b,who)}catch(e){if(!e.offline){if(mine&&remoteKind==='sheet'&&/Wrong username/.test(e.message))throw new Error('This garden only lives on this phone so far. Tap “I’m new” and use the same name and password to sync it.');throw e}offline=e}
+ if(!mine&&!far){if(offline)throw offline;throw new Error(sealed(local)?'Wrong username or password.':remoteKind==='device'?'No garden by that login here. Check it, or tap “I’m new”.':'Wrong username or password.')}
  let s=far&&(!mine||newer(far,mine))?clean(far):clean(mine);const old=unencrypted();if(old&&!s.habits.length){s=clean(old);s.updated=Date.now()}if(old)wipePlain();
  saveOK=store.put(VKEY+who.id,await seal(s,who));return[who,s]}
 
 let lockMode='in';
-function showLock(msg){const make=lockMode==='new',where=remoteKind==='sheet'?'Encrypted here, then saved to the garden’s Google Sheet.':remoteKind==='claude'?'Encrypted here, then saved to your account.':'Encrypted and saved on this device only.';
+function showLock(msg){const make=lockMode==='new',icon="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 0h24v24H0z'/%3E%3Cpath fill='%238e2f4f' d='M9 3h6v1h-6zM8 4h1v1h-1zM15 4h1v1h-1zM8 5h1v1h-1zM15 5h1v1h-1zM4 6h5v1h-5zM15 6h5v1h-5zM3 7h1v1h-1zM8 7h1v1h-1zM15 7h1v1h-1zM20 7h1v1h-1zM3 8h1v1h-1zM9 8h1v1h-1zM14 8h1v1h-1zM20 8h1v1h-1zM3 9h1v1h-1zM20 9h1v1h-1zM4 10h1v1h-1zM19 10h1v1h-1zM5 11h3v1h-3zM16 11h3v1h-3zM4 12h1v1h-1zM19 12h1v1h-1zM4 13h1v1h-1zM19 13h1v1h-1zM4 14h1v1h-1zM9 14h6v1h-6zM19 14h1v1h-1zM5 15h1v1h-1zM10 15h1v1h-1zM13 15h1v1h-1zM18 15h1v1h-1zM6 16h4v1h-4zM14 16h4v1h-4z'/%3E%3Cpath fill='%23ffb3c4' d='M9 4h6v1h-6zM9 5h1v1h-1zM14 5h1v1h-1zM4 7h3v1h-3zM17 7h3v1h-3zM4 8h1v1h-1zM19 8h1v1h-1zM5 12h1v1h-1zM18 12h1v1h-1z'/%3E%3Cpath fill='%23f27a9b' d='M10 5h4v1h-4zM9 6h6v1h-6zM7 7h1v1h-1zM9 7h6v1h-6zM16 7h1v1h-1zM5 8h4v1h-4zM15 8h4v1h-4zM4 9h5v1h-5zM15 9h5v1h-5zM5 10h3v1h-3zM16 10h3v1h-3zM6 12h3v1h-3zM15 12h3v1h-3zM5 13h5v1h-5zM14 13h5v1h-5zM5 14h4v1h-4zM15 14h4v1h-4zM6 15h4v1h-4zM14 15h4v1h-4z'/%3E%3Cpath fill='%23e08a1e' d='M10 8h4v1h-4zM9 9h1v1h-1zM14 9h1v1h-1zM8 10h1v1h-1zM15 10h1v1h-1zM8 11h1v1h-1zM15 11h1v1h-1zM9 12h1v1h-1zM14 12h1v1h-1zM10 13h4v1h-4z'/%3E%3Cpath fill='%23fff3c4' d='M10 9h2v1h-2zM10 10h1v1h-1z'/%3E%3Cpath fill='%23ffc94a' d='M12 9h2v1h-2zM9 10h1v1h-1zM11 10h4v1h-4zM9 11h6v1h-6zM10 12h4v1h-4z'/%3E%3Cpath fill='%232f6b43' d='M11 16h2v1h-2zM5 17h2v1h-2zM11 17h2v1h-2zM17 17h2v1h-2zM5 18h1v1h-1zM8 18h1v1h-1zM11 18h2v1h-2zM15 18h1v1h-1zM18 18h1v1h-1zM6 19h1v1h-1zM9 19h1v1h-1zM11 19h2v1h-2zM14 19h1v1h-1zM17 19h1v1h-1zM7 20h10v1h-10z'/%3E%3Cpath fill='%2358a05f' d='M6 18h2v1h-2zM16 18h2v1h-2zM7 19h2v1h-2zM15 19h2v1h-2z'/%3E%3C/svg%3E";
  $('over').classList.remove('show');$('lock').classList.add('show');
- $('lock').innerHTML=`<form id="lockform" autocomplete="on"><h1>HabitGarden</h1><p class="muted">${where}</p><div class="tabs"><button type="button" data-lock="in" class="${make?'':'on'}">Log in</button><button type="button" data-lock="new" class="${make?'on':''}">Create account</button></div>
- <label class="f" for="lu">Username</label><input type="text" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required>
+ $('lock').innerHTML=`<form id="lockform" autocomplete="on"><img class="bloom" src="${icon}" alt=""><h1>HabitGarden</h1><p class="muted">a tiny garden for your habits</p><div class="tabs"><button type="button" data-lock="in" class="${make?'':'on'}">Log in</button><button type="button" data-lock="new" class="${make?'on':''}">I’m new</button></div>
+ <label class="f" for="lu">Name</label><input type="text" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required>
  <label class="f" for="lp">Password</label><input type="password" id="lp" autocomplete="${make?'new-password':'current-password'}" required>
- ${make?'<label class="f" for="lp2">Password again</label><input type="password" id="lp2" autocomplete="new-password" required>':''}${make&&remoteKind==='sheet'?'<label class="f" for="li">Invite code</label><input type="password" id="li" autocomplete="off" required>':''}
- <label class="keep"><input type="checkbox" id="lk"> Stay signed in on this device</label>
- ${make?'<p class="warn">There is no password reset. If you forget it, your garden cannot be opened by anyone.</p>':''}${make&&unencrypted()?'<p class="muted">The garden already on this device will move into this account and be encrypted.</p>':''}
- <p class="warn" id="lerr" role="alert">${msg||''}</p><button type="button" class="primary wide" id="lgo">${make?'Create my garden':'Open my garden'}</button></form>`;
+ ${make?'<label class="f" for="lp2">Password, again</label><input type="password" id="lp2" autocomplete="new-password" required>':''}${make&&remoteKind==='sheet'?'<label class="f" for="li">Invite code</label><input type="password" id="li" autocomplete="off" required>':''}
+ <label class="keep"><input type="checkbox" id="lk"> Keep me signed in</label>
+ ${make?'<p class="warn">No password reset. Lose it, lose the garden.</p>':''}${make&&unencrypted()?'<p class="muted">Your old garden comes with you.</p>':''}
+ <p class="warn" id="lerr" role="alert">${msg||''}</p><button type="button" class="primary wide" id="lgo">${make?'Plant my garden':'Open the gate'}</button>${remoteKind==='device'?'<p class="muted center">saved on this device only</p>':''}${CREDIT}</form>`;
  const f=$('lockform');f.onsubmit=submitLock;$('lgo').onclick=submitLock;f.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')submitLock(e)}}
 async function submitLock(e){e.preventDefault();if($('lgo').disabled)return;const make=lockMode==='new',user=$('lu').value.trim().toLowerCase(),pass=$('lp').value,err=m=>$('lerr').textContent=m;
  if(!window.crypto||!crypto.subtle)return err('This browser cannot encrypt here. Open the app over https.');
- if(user.length<3)return err('Use a username of at least 3 characters.');if(make){if(pass.length<10)return err('Use a password of at least 10 characters.');if(pass!==$('lp2').value)return err('The two passwords do not match.')}
+ if(user.length<3)return err('Name needs 3+ letters.');if(make){if(pass.length<10)return err('Password needs 10+ characters.');if(pass!==$('lp2').value)return err('Those passwords don’t match.')}
  const b=$('lgo'),label=b.textContent;b.disabled=true;b.textContent='Unlocking…';err('');
  try{const[who,s]=make?await createAccount(user,pass,$('li')?$('li').value.trim():''):await signIn(user,pass);if($('lk').checked)await remember(who);else await forget();$('lockform').reset();startApp(who,s);if(!make)pushLater()}
  catch(x){b.disabled=false;b.textContent=label;err(x.message||'Something went wrong.')}}
 async function logOut(){clearTimeout(pushTimer);await persist();if(remote){clearTimeout(pushTimer);await push()}await forget();session=null;location.reload()}
-const storageText=()=>!saveOK?'This browser is blocking storage.':remoteKind==='device'?'Encrypted on this device only.':syncState==='busy'?'Saving…':syncState==='error'?'Saved on this device. Sync failed: '+syncError:remoteKind==='sheet'?'Encrypted, and saved to the Google Sheet.':'Encrypted, and saved to your account.';
-const accountCard=()=>`<div class="card"><h3>Your account</h3><p>Signed in as <b>${esc(session?session.user:'')}</b></p><p class="muted" id="syncnote">${storageText()}</p><p class="muted">Your password never leaves this device and cannot be reset.</p><div class="row" style="margin-top:8px">${remote?'<button data-lockact="sync">Sync now</button>':''}<button data-lockact="out">Log out</button></div></div>`;
+const storageText=()=>!saveOK?'This browser is blocking storage.':remoteKind==='device'?'locked, on this device only':syncState==='busy'?'saving…':syncState==='error'?'saved here. sync hiccup: '+syncError:'locked & synced ✓';
+const accountCard=()=>`<div class="card me"><div><p>hi, <b>${esc(session?session.user:'')}</b></p><p class="muted" id="syncnote">${storageText()}</p></div><div class="row">${remote?'<button data-lockact="sync">Sync</button>':''}<button data-lockact="out">Log out</button></div></div>`;
 
 /* ---------- interface ---------- */
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)}
@@ -776,7 +795,7 @@ let sheetLive=null,sheetState=null;
 function openSheet(html,state){$('sheet').innerHTML=html;$('shade').classList.add('show');$('sheet').scrollTop=0;sheetState=state||null;sheetLive=null}
 function closeSheet(){$('shade').classList.remove('show');sheetLive=null;sheetState=null;ghost=null}
 const slotName=k=>(SLOTS.find(s=>s[0]===k)||SLOTS[4])[1];
-function status(h){if(h.state==='dead')return`<span class="warn">Died on ${fmt(h.end)}</span>`;if(h.state==='grown')return`<span class="ok">Fully bloomed on ${fmt(h.end)}</span>`;if(doneToday(h))return'<span class="ok">Done for today</span>';const m=missed(h);return m>=1?'<span class="warn">Wilting! Miss today and it dies.</span>':'<span class="muted">Waiting for today’s punch</span>'}
+function status(h){if(h.state==='dead')return`<span class="warn">Didn’t make it · ${fmt(h.end)}</span>`;if(h.state==='grown')return`<span class="ok">Bloomed ${fmt(h.end)}</span>`;if(doneToday(h))return'<span class="ok">Done today ✓</span>';return missed(h)>=1?'<span class="warn">Thirsty! Skip today and it dies.</span>':''}
 const monthOf=n=>{const d=dt(n);return d.getUTCFullYear()*12+d.getUTCMonth()};
 const lastDate=h=>h.state==='growing'?today()+(h.days-h.checks.length)-(doneToday(h)?0:1):h.end;
 function punchCard(h){const t=today(),from=monthOf(h.start),to=monthOf(lastDate(h)),m=Math.max(from,Math.min(to,cardMonth[h.id]??monthOf(Math.min(t,lastDate(h))))),y=Math.floor(m/12),mo=m%12,first=Date.UTC(y,mo,1)/864e5,len=new Date(Date.UTC(y,mo+1,0)).getUTCDate(),lead=(dt(first).getUTCDay()+6)%7;
@@ -785,13 +804,13 @@ function punchCard(h){const t=today(),from=monthOf(h.start),to=monthOf(lastDate(
   o+=`<button class="date${open?'':' off'}${n===t?' today':''}" style="--dx:${p[0]|0}px;--dy:${p[1]|0}px" data-date="${n}" data-id="${h.id}" aria-label="${fmt(n)}${done?', punched':''}" aria-pressed="${done}">${done?`<span class="hole${fx?' fresh':''}"></span>${fx?'<i class="chad"></i><i class="ring"></i><i class="die"></i>':''}`:`<span class="num">${i+1}</span>`}</button>`}
  return`<div class="pcard${punched&&punched.id===h.id?' shake':''}"><div class="ptop"><button data-pm="-1" data-id="${h.id}" data-m="${m}"${m<=from?' disabled':''} aria-label="Previous month">‹</button><b>${MONTHS[mo]} ${y}</b><button data-pm="1" data-id="${h.id}" data-m="${m}"${m>=to?' disabled':''} aria-label="Next month">›</button></div><div class="pgrid">${o}</div></div>`}
 let openId;
-const brief=h=>h.state==='dead'?'<span class="warn">Died</span>':h.state==='grown'?'<span class="ok">'+species(h.seed).name+'</span>':h.checks.length+' of '+h.days+(doneToday(h)?' · <span class="ok">done today</span>':missed(h)>=1?' · <span class="warn">wilting</span>':'');
-function habitCard(h){const open=openId===h.id;return`<article class="acc${open?' open':''}"><button class="acchead" data-acc="${h.id}" aria-expanded="${open}"><canvas class="thumb" data-thumb="${h.id}"></canvas><span class="acctext"><span class="accname">${esc(h.name)}</span><span class="muted">${brief(h)}</span></span><span class="chev" aria-hidden="true"></span></button>${open?`<div class="accbody">${punchCard(h)}${h.state==='dead'?`<div class="row"><button data-act="again" data-id="${h.id}">Plant it again</button><button data-act="uproot" data-id="${h.id}">Compost</button></div>`:''}<button class="link" data-act="open" data-id="${h.id}">Plant details and reminders</button></div>`:''}</article>`}
+const brief=h=>h.state==='dead'?'<span class="warn">didn’t make it</span>':h.state==='grown'?'<span class="ok">'+species(h.seed).name+'</span>':h.checks.length+'/'+h.days+(doneToday(h)?' · <span class="ok">done ✓</span>':missed(h)>=1?' · <span class="warn">thirsty!</span>':'');
+function habitCard(h){const open=openId===h.id;return`<article class="acc${open?' open':''}"><button class="acchead" data-acc="${h.id}" aria-expanded="${open}"><canvas class="thumb" data-thumb="${h.id}"></canvas><span class="acctext"><span class="accname">${esc(h.name)}</span><span class="muted">${brief(h)}</span></span><span class="chev" aria-hidden="true"></span></button>${open?`<div class="accbody">${punchCard(h)}${h.state==='dead'?`<div class="row"><button data-act="again" data-id="${h.id}">Try again</button><button data-act="uproot" data-id="${h.id}">Compost</button></div>`:''}<button class="link" data-act="open" data-id="${h.id}">more</button></div>`:''}</article>`}
 function thumbs(root){root.querySelectorAll('[data-thumb]').forEach(c=>{const h=S.habits.find(h=>h.id===c.dataset.thumb);if(h)portrait(c,h,growth(h),wilting(h),0)})}
 function renderToday(){const rank=h=>(h.state==='dead'?10:0)+SLOTS.findIndex(s=>s[0]===h.slot),list=[...S.habits].sort((a,b)=>rank(a)-rank(b)),growing=S.habits.filter(h=>h.state==='growing'),d=growing.filter(doneToday).length+S.habits.filter(h=>h.state==='grown'&&h.end===today()).length,tot=growing.length+S.habits.filter(h=>h.state==='grown'&&h.end===today()).length;
  const card=list.filter(h=>h.state!=='grown'),grown=list.filter(h=>h.state==='grown');
  if(openId===undefined&&list.length===1)openId=list[0].id;
- $('v-today').innerHTML=`<h2>Today, ${fmt(today(),1)}</h2><p class="muted" style="margin-bottom:8px">${tot?d+' of '+tot+' punched today':'No habits growing yet.'}</p>${card.map(habitCard).join('')}${grown.length?'<h3 style="margin:18px 0 2px">In full bloom</h3>'+grown.map(habitCard).join(''):''}${list.length?'':'<button class="primary wide" data-act="goplant">Plant your first habit</button>'}`;thumbs($('v-today'))}
+ $('v-today').innerHTML=`<h2>Today</h2><p class="muted sub">${tot?(d===tot?'All done. Nice one.':(tot-d)+' to go'):'Nothing growing yet.'}</p>${card.map(habitCard).join('')}${grown.length?'<h3 style="margin:18px 0 2px">In bloom</h3>'+grown.map(habitCard).join(''):''}${list.length?'':'<button class="primary wide" data-act="goplant">Plant something</button>'}`;thumbs($('v-today'))}
 let calMonth=null,calPick=null,calFilter='all';
 function dayInfo(n){const hs=S.habits.filter(h=>(calFilter==='all'||h.id===calFilter)&&n>=h.start&&n<=(h.end??today()));const done=hs.filter(h=>h.checks.includes(n)),miss=hs.filter(h=>!h.checks.includes(n)&&n<today()&&n>h.start);return{hs,done,miss}}
 function renderCal(){const t=today();if(calMonth===null){const d=dt(t);calMonth=d.getUTCFullYear()*12+d.getUTCMonth();calPick=t}
@@ -799,24 +818,27 @@ function renderCal(){const t=today();if(calMonth===null){const d=dt(t);calMonth=
  let cells=['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>`<div class="dow">${d}</div>`).join('')+'<div></div>'.repeat(lead);
  for(let i=0;i<len;i++){const n=first+i,{done,miss}=dayInfo(n),cls=[done.length?(miss.length||(n===t&&done.length<dayInfo(n).hs.length)?'part':'full'):miss.length?'miss':'',n===t?'today':'',n===calPick?'pick':''].join(' ');cells+=`<button class="${cls}" data-day="${n}">${i+1}${done.length?`<i>${done.length}✓</i>`:''}</button>`}
  const info=dayInfo(calPick),ev=S.log.filter(l=>l.day===calPick);
- $('v-cal').innerHTML=`<div class="calhead"><button data-cal="-1" aria-label="Previous month">‹</button><h2 style="font-family:var(--cal);font-size:19px;font-weight:700">${MONTHS[m]} ${y}</h2><button data-cal="1" aria-label="Next month">›</button></div><select id="filter" style="margin-bottom:10px;font-family:var(--cal)" aria-label="Filter by habit"><option value="all">All habits</option>${S.habits.map(h=>`<option value="${h.id}"${h.id===calFilter?' selected':''}>${esc(h.name)}</option>`).join('')}</select><div class="cal">${cells}</div><p class="muted" style="margin:10px 0;font-family:var(--cal)">Dark green: all done · Light green: partly · Red: missed · Gold ring: today</p><div class="card" style="font-family:var(--cal)"><b>${fmt(calPick,1)}</b>${info.hs.length?info.hs.map(h=>`<div>${h.checks.includes(calPick)?'✓':calPick<t&&calPick>h.start?'✕':'○'} ${esc(h.name)}</div>`).join(''):'<div class="muted">Nothing was growing.</div>'}${ev.map(l=>`<div class="muted">${esc(l.text)}</div>`).join('')}</div>`;
- $('filter').onchange=e=>{calFilter=e.target.value;renderCal()}}
-const RULES='<ol><li>Tap the soil to plant a seed. That seed is your habit. Plant near another and their roots join.</li><li>Every seed is a surprise, one of 160 plants. Its name stays secret until it blooms and joins your collection.</li><li>Tap a date on its calendar to punch it. Today or any earlier day since planting, in any order. The plant grows a little.</li><li>Longer goals grow bigger plants. Each goal needs that many punches.</li><li>Miss one day and it wilts. Miss two days in a row and it dies.</li><li>You start with 3 points. Every dead or abandoned plant costs 1.</li><li>The only way to earn a point is to grow a plant to full bloom.</li><li>At 0 points you are banned from HabitGarden.</li></ol>';
-function renderShed(){const g=S.habits.filter(h=>h.state==='grown').length,punches=S.habits.reduce((a,h)=>a+h.checks.length,0),b=Math.max(0,...S.habits.map(best)),sw=(k,l)=>`<div class="between" style="align-items:center;margin:8px 0"><span>${l}</span><button data-toggle="${k}" class="${S.set[k]?'on':''}" aria-pressed="${!!S.set[k]}">${S.set[k]?'On':'Off'}</button></div>`;
- $('v-shed').innerHTML=`<h2 style="margin-bottom:10px">The shed</h2><div class="stats"><div><b>${g}</b>blooms</div><div><b>${punches}</b>punches</div><div><b>${b}</b>best streak</div><div><b>${S.points}</b>points</div><div><b>${S.strikes}</b>strikes taken</div><div><b>${S.habits.filter(h=>h.state==='growing').length}</b>growing</div></div>
- <div class="card"><h3>Rules of the garden</h3>${RULES}</div>
- <div class="card"><h3>Settings</h3>${sw('white','Plain white garden (off shows sky scenery)')}${sw('tags','Water-drop markers on plants')}${sw('buzz','Vibration and punch sound')}${sw('south','Southern hemisphere seasons')}<label class="f" for="roll">A new day starts at</label><select id="roll">${[0,1,2,3,4,5].map(n=>`<option value="${n}"${n===S.set.rollover?' selected':''}>0${n}:00${n===3?' (good for night habits)':''}</option>`).join('')}</select></div>
+ $('v-cal').innerHTML=`<div class="calhead"><button data-cal="-1" aria-label="Previous month">‹</button><h2 style="font-family:var(--cal);font-size:19px;font-weight:700">${MONTHS[m]} ${y}</h2><button data-cal="1" aria-label="Next month">›</button></div>${S.habits.length>1?`<select id="filter" style="margin-bottom:10px;font-family:var(--cal)" aria-label="Filter by habit"><option value="all">All habits</option>${S.habits.map(h=>`<option value="${h.id}"${h.id===calFilter?' selected':''}>${esc(h.name)}</option>`).join('')}</select>`:''}<div class="cal">${cells}</div><div class="day"><b>${fmt(calPick,1)}</b>${info.hs.length?info.hs.map(h=>`<div>${h.checks.includes(calPick)?'✓':calPick<t&&calPick>h.start?'✕':'○'} ${esc(h.name)}</div>`).join(''):'<div class="muted">A quiet day.</div>'}${ev.map(l=>`<div class="muted">${esc(l.text)}</div>`).join('')}</div>`;
+ if($('filter'))$('filter').onchange=e=>{calFilter=e.target.value;renderCal()}}
+const RULES='<ul class="rules"><li><b>Tap the soil</b> to plant a habit.</li><li><b>Do it, punch the date.</b> It grows. Forgot to punch? Past days count.</li><li><b>Skip 2 days in a row</b> and it dies. That costs a point. So does quitting.</li><li><b>Full bloom</b> wins you a point.</li><li><b>You get 3 points.</b> Hit 0 and you’re banned. No pressure.</li></ul>';
+const CREDIT='<p class="credit">made by skat3kid ✿</p>';
+const openShed=new Set();
+function renderShed(){const g=S.habits.filter(h=>h.state==='grown').length,b=Math.max(0,...S.habits.map(best)),sw=(k,l)=>`<div class="between" style="align-items:center;margin:8px 0"><span>${l}</span><button data-toggle="${k}" class="${S.set[k]?'on':''}" aria-pressed="${!!S.set[k]}">${S.set[k]?'On':'Off'}</button></div>`,fold=(k,title,body)=>`<details data-sh="${k}"${openShed.has(k)?' open':''}><summary><b>${title}</b><span class="plus"></span></summary><div class="fold">${body}</div></details>`;
+ $('v-shed').innerHTML=`<h2 style="margin-bottom:10px">The shed</h2><div class="stats"><div><b>${S.points}</b>points</div><div><b>${g}</b>blooms</div><div><b>${b}</b>best streak</div></div>
  ${accountCard()}
- <div class="card"><h3>Backup</h3><p class="muted">${demo?'Demo garden. Nothing here touches your real one.':'An encrypted copy of your garden. Only your login can open it.'}</p><div class="row" style="margin-top:8px"><button data-act="export">Copy backup code</button><button data-act="import">Restore from code</button></div></div>
- <div class="card"><h3>Demo mode</h3><p class="muted" style="margin-bottom:8px">A separate practice garden with a day slider. Drag it to watch seeds grow, bloom or die.</p>${demo?'<div class="row"><button data-act="demoreset">Reset demo</button><button class="primary" data-act="demo">Leave demo</button></div>':'<button data-act="demo">Open demo garden</button>'}</div>
- <div class="card"><h3>Journal</h3>${S.log.length?[...S.log].reverse().slice(0,25).map(l=>`<div class="muted">${fmt(l.day)} · ${esc(l.text)}</div>`).join(''):'<p class="muted">Blooms and losses will be written here.</p>'}</div>`;
+ ${fold('rules','How it works',RULES)}
+ ${fold('set','Settings',`${sw('white','White garden')}${sw('tags','Water drops')}${sw('buzz','Buzz & click')}${sw('south','Southern seasons')}<label class="f" for="roll">New day starts at</label><select id="roll">${[0,1,2,3,4,5].map(n=>`<option value="${n}"${n===S.set.rollover?' selected':''}>0${n}:00${n===3?' (night owl)':''}</option>`).join('')}</select>`)}
+ ${fold('backup','Backup',`${demo?'<p class="muted">This is just the demo garden.</p>':''}<div class="row"><button data-act="export">Copy code</button><button data-act="import">Restore</button></div>`)}
+ ${fold('log','Diary',S.log.length?[...S.log].reverse().slice(0,25).map(l=>`<div class="muted">${fmt(l.day)} · ${esc(l.text)}</div>`).join(''):'<p class="muted">Nothing to tell yet.</p>')}
+ <div class="row" style="margin-top:16px">${demo?'<button data-act="demoreset">Reset demo</button><button class="primary" data-act="demo">Leave demo</button>':'<button class="wide" data-act="demo">Play in the demo garden</button>'}</div>${CREDIT}`;
+ $('v-shed').querySelectorAll('details').forEach(d=>d.ontoggle=()=>openShed[d.open?'add':'delete'](d.dataset.sh));
  $('roll').onchange=e=>{S.set.rollover=+e.target.value;S.lastDay=0;save();refresh()}}
-function header(){const t=today();$('sub').textContent=fmt(t,1)+' · '+SEASONS[seasonNow()].name+' · '+new Date().toTimeString().slice(0,5)+(demo?' · DEMO':'');
+function header(){const t=today();$('sub').textContent=fmt(t)+' · '+SEASONS[seasonNow()].name.toLowerCase()+(demo?' · demo':'');
  const n=Math.max(3,Math.min(5,S.points));$('points').innerHTML=Array.from({length:n},(_,i)=>`<span class="pip${i<S.points?'':' off'}"></span>`).join('')+`<span style="margin-left:4px;font-family:var(--cal)">${S.points}</span>`;
  const d=due().length;$('badge').hidden=!d;$('badge').textContent=d;
- const risk=due().filter(h=>missed(h)>=1).length;$('banner').innerHTML=risk?`<button class="danger" data-act="gotoday">⚠ ${risk} plant${risk>1?'s':''} will die if missed today</button>`:d?`<button data-act="gotoday">${d} habit${d>1?'s':''} to punch today →</button>`:S.habits.some(h=>h.state==='growing')?'<button data-act="gotoday">All watered for today ✓</button>':'';
- const g=S.habits.filter(h=>h.state==='grown').length;$('hint').textContent=S.habits.length?g+' in bloom · drag to wander · tap to plant':'Tap the soil to plant a habit';$('hint').style.display=demo?'none':'';demoBar()}
-function banned(){const g=S.habits.filter(h=>h.state==='grown').length;$('over').innerHTML=`<h1 style="font-size:46px">You’re banned from HabitGarden</h1><p>Your points ran out. The garden is closed to you.</p><p class="muted">${g} plant${g===1?'':'s'} reached full bloom · ${S.habits.reduce((a,h)=>a+h.checks.length,0)} punches</p>${demo?'<button class="primary" data-act="rewind">Rewind demo to day 0</button><button data-act="demoreset">Reset demo</button><button data-act="demo">Back to my garden</button>':'<button data-lockact="out">Log out</button>'}`;$('over').classList.add('show');closeSheet()}
+ const risk=due().filter(h=>missed(h)>=1).length;$('banner').innerHTML=risk?`<button class="danger" data-act="gotoday">${risk} thirsty plant${risk>1?'s':''}!</button>`:d?`<button data-act="gotoday">${d} to punch →</button>`:'';
+ $('hint').textContent='tap the soil to plant ✿';$('hint').style.display=demo||S.habits.length?'none':'';demoBar()}
+function banned(){const g=S.habits.filter(h=>h.state==='grown').length;$('over').innerHTML=`<h1 style="font-size:46px">You’re banned.</h1><p>Out of points. The garden gate is shut.</p><p class="muted">${g} bloomed · ${S.habits.reduce((a,h)=>a+h.checks.length,0)} punches</p>${demo?'<button class="primary" data-act="rewind">Rewind demo to day 0</button><button data-act="demoreset">Reset demo</button><button data-act="demo">Back to my garden</button>':'<button data-lockact="out">Log out</button>'}`;$('over').classList.add('show');closeSheet()}
 function refresh(){header();if(S.banned)return banned();$('over').classList.remove('show');rebuild();if(view==='today')renderToday();if(view==='dex')renderDex();if(view==='cal')renderCal();if(view==='shed')renderShed();if(sheetState&&sheetState.id){const h=S.habits.find(h=>h.id===sheetState.id);h?detail(h.id):closeSheet()}}
 function go(v){if(!session)return;if(!demo)stop();view=v;closeSheet();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));document.querySelectorAll('.view').forEach(e=>e.classList.toggle('show',e.id==='v-'+v));refresh()}
 /* planting */
@@ -824,32 +846,33 @@ let form=null;
 function newSeed(){const used=S.habits.map(h=>species(h.seed).form);let s;for(let i=0;i<60;i++){s=Math.random()*1e9|0;if(!used.includes(species(s).form))break}return s}
 function plantForm(px_,py_,pre){form={x:px_,y:py_,name:'',days:20,slot:'night',seed:newSeed(),...pre};ghost={x:px_,y:py_};drawForm()}
 function drawForm(){const t=tier(form.days),scroll=$('sheet').scrollTop;
- openSheet(`<div class="between"><h2>Plant a habit</h2><button data-act="close" aria-label="Close">✕</button></div><label class="f" for="hn">I will…</label><input type="text" id="hn" maxlength="60" placeholder="brush my teeth at night" value="${esc(form.name)}"><div class="chips" style="margin-top:8px">${['Brush teeth','Drink water','Read 10 pages','Sketch a toy','Walk','Sleep on time'].map(n=>`<button data-pre="${n}">${n}</button>`).join('')}</div>
- <label class="f" for="hd">Every day for</label><div class="chips">${[7,20,30,60,100].map(n=>`<button data-days="${n}" class="${form.days===n?'on':''}">${n} days</button>`).join('')}</div><input type="number" id="hd" min="3" max="365" inputmode="numeric" value="${form.days}" style="margin-top:8px" aria-label="Number of days, 3 to 365">
- <label class="f">When</label><div class="chips">${SLOTS.map(s=>`<button data-slot="${s[0]}" class="${form.slot===s[0]?'on':''}">${s[1]}</button>`).join('')}</div>
- <div class="mystery"><canvas id="pv"></canvas><div><h3>A mystery seed</h3><p class="muted">${t.name} plant. What it becomes is a surprise until the last punch.${neighbours(form).length?' Its roots will reach '+neighbours(form).slice(0,3).map(o=>'“'+esc(o.name)+'”').join(', ')+'.':''}</p></div></div>
- <button class="primary wide" data-act="sow" style="margin-top:16px">Plant this seed</button>`,{form:true});
+ openSheet(`<div class="between"><h2>New seed</h2><button data-act="close" aria-label="Close">✕</button></div><label class="f" for="hn">I’m gonna…</label><input type="text" id="hn" maxlength="60" placeholder="brush my teeth at night" value="${esc(form.name)}"><div class="chips" style="margin-top:8px">${['Brush teeth','Drink water','Read 10 pages','Walk'].map(n=>`<button data-pre="${n}">${n}</button>`).join('')}</div>
+ <label class="f" for="hd">For how many days?</label><div class="chips">${[7,20,30,60,100].map(n=>`<button data-days="${n}" class="${form.days===n?'on':''}">${n}</button>`).join('')}<input type="number" id="hd" min="3" max="365" inputmode="numeric" placeholder="other" value="${[7,20,30,60,100].includes(form.days)?'':form.days}" aria-label="Number of days, 3 to 365"></div>
+ <label class="f">When?</label><div class="chips">${SLOTS.map(s=>`<button data-slot="${s[0]}" class="${form.slot===s[0]?'on':''}">${s[1]}</button>`).join('')}</div>
+ <div class="mystery"><canvas id="pv"></canvas><div><h3>Mystery seed</h3><p class="muted">${t.name} one. You’ll meet it at full bloom.${neighbours(form).length?' It has neighbours!':''}</p></div></div>
+ <button class="primary wide" data-act="sow" style="margin-top:16px">Plant it</button>`,{form:true});
  $('sheet').scrollTop=scroll;portrait($('pv'),{seed:form.seed,days:form.days},.05,0,0);
- $('hn').oninput=e=>form.name=e.target.value;$('hd').onchange=e=>{form.days=Math.max(3,Math.min(365,Math.round(+e.target.value)||20));drawForm()}}
-function sow(){const name=form.name.trim();if(!name){toast('Give your habit a name first.');$('hn').focus();return}
- const raw=$('hd');if(raw)form.days=Math.max(3,Math.min(365,Math.round(+raw.value)||20));
+ $('hn').oninput=e=>form.name=e.target.value;$('hd').oninput=e=>{const v=Math.round(+e.target.value);if(v<3)return;form.days=Math.min(365,v);$('sheet').querySelectorAll('[data-days]').forEach(b=>b.classList.toggle('on',+b.dataset.days===form.days));portrait($('pv'),{seed:form.seed,days:form.days},.05,0,0)}}
+function sow(){const name=form.name.trim();if(!name){toast('Name your habit first.');$('hn').focus();return}
+ const raw=$('hd');if(raw&&raw.value)form.days=Math.max(3,Math.min(365,Math.round(+raw.value)||20));
  S.habits.push({id:'h'+Date.now().toString(36)+(Math.random()*1e4|0),name,days:form.days,slot:form.slot,kind:'odd',color:species(form.seed).key,seed:form.seed,x:Math.round(form.x),y:Math.round(form.y),start:today(),checks:[],state:'growing'});
- addLog(today(),'Planted “'+name+'” for '+form.days+' days');save();closeSheet();go('garden');buzz(20);toast('Seed planted. Punch its card to help it sprout.')}
+ addLog(today(),'Planted “'+name+'” for '+form.days+' days');save();closeSheet();go('garden');buzz(20);toast('Planted! Now go punch it.')}
 /* plant details */
 function remind(h){const s=SLOTS.find(s=>s[0]===h.slot)||SLOTS[4],time=h.time||s[2],left=Math.max(1,h.days-h.checks.length),d=dt(today()+(doneToday(h)?1:0)),ymd=d.toISOString().slice(0,10).replace(/-/g,''),hm=time.replace(':','')+'00';
  const stamp=ymd+'T'+hm,text='HabitGarden: '+h.name;
  return{time,url:'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(text)+'&dates='+stamp+'/'+stamp+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY;COUNT='+left),
  ics:['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//HabitGarden//EN','BEGIN:VEVENT','UID:'+h.id+'@habitgarden','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+stamp,'DURATION:PT10M','RRULE:FREQ=DAILY;COUNT='+left,'SUMMARY:'+text.replace(/[\;,]/g,'\\$&').replace(/\n/g,' '),'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Water your plant','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}}
+let moreOpen=null;
 function detail(id){const h=S.habits.find(h=>h.id===id);if(!h)return;const scroll=sheetState&&sheetState.id===id?$('sheet').scrollTop:0,r=remind(h);
- openSheet(`<div class="between"><h2 style="overflow-wrap:anywhere">${esc(h.name)}</h2><button data-act="close" aria-label="Close">✕</button></div><div class="muted">${label(h)} · ${slotName(h.slot)} · planted ${fmt(h.start)}</div>${neighbours(h).length?'<div class="muted">Roots shared with '+neighbours(h).slice(0,3).map(o=>'“'+esc(o.name)+'”').join(', ')+'</div>':''}${status(h)}<canvas class="big" id="pd"></canvas>
- <div class="stats"><div><b>${h.checks.length}/${h.days}</b>${stageName(h)}</div><div><b>${streak(h)}</b>streak</div><div><b>${best(h)}</b>best</div></div>${punchCard(h)}
- ${h.state==='growing'?`<label class="f" for="rt">Daily reminder in your phone calendar</label><input type="time" id="rt" value="${r.time}"><div class="row" style="margin-top:8px"><a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">Google Calendar</a><button data-act="ics" data-id="${h.id}">Calendar file (.ics)</button></div>`:''}
- <label class="f" for="rn">Rename</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="rn" maxlength="60" value="${esc(h.name)}"><button data-act="rename" data-id="${h.id}">Save</button></div>
- ${h.state==='dead'?`<div class="row" style="margin-top:14px"><button data-act="again" data-id="${id}">Plant it again</button><button data-act="uproot" data-id="${id}">Compost</button></div>`:h.state==='growing'?`<button class="danger wide" style="margin-top:16px" data-act="giveup" data-id="${id}">${freeRemove(h)?'Remove seed (free today)':'Give up this habit (costs 1 point)'}</button>`:''}`,{id});
+ openSheet(`<div class="between"><h2 style="overflow-wrap:anywhere">${esc(h.name)}</h2><button data-act="close" aria-label="Close">✕</button></div><div class="muted">${h.state==='grown'?species(h.seed).name:stageName(h).toLowerCase()} · ${h.checks.length}/${h.days}${streak(h)>1?' · '+streak(h)+' in a row':''}</div>${status(h)}<canvas class="big" id="pd"></canvas>${punchCard(h)}
+ <details id="more"${moreOpen===id?' open':''}><summary><b>${h.state==='growing'?'Reminder & name':'Name'}</b><span class="plus"></span></summary><div class="fold">${h.state==='growing'?`<label class="f" for="rt">Remind me at</label><input type="time" id="rt" value="${r.time}"><div class="row" style="margin-top:8px"><a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">Google Calendar</a><button data-act="ics" data-id="${h.id}">.ics file</button></div>`:''}
+ <label class="f" for="rn">Rename</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="rn" maxlength="60" value="${esc(h.name)}"><button data-act="rename" data-id="${h.id}">Save</button></div></div></details>
+ ${h.state==='dead'?`<div class="row" style="margin-top:14px"><button data-act="again" data-id="${id}">Try again</button><button data-act="uproot" data-id="${id}">Compost</button></div>`:h.state==='growing'?`<button class="link quit" data-act="giveup" data-id="${id}">${freeRemove(h)?'remove seed (free today)':'give up (−1 point)'}</button>`:''}`,{id});
+ $('more').ontoggle=e=>{moreOpen=e.target.open?id:moreOpen===id?null:moreOpen};
  $('sheet').scrollTop=scroll;sheetLive=t=>portrait($('pd'),h,growth(h),wilting(h),t);sheetLive(0);
  const rt=$('rt');if(rt)rt.onchange=()=>{h.time=rt.value||undefined;save();detail(id)}}
-function intro(){openSheet(`<h2>Welcome to HabitGarden</h2><p class="muted">Grow habits. Fill the garden.</p>${RULES}<button class="primary wide" data-act="begin">I understand the rules</button>`)}
-async function saveFile(name,data){try{if(window.claude&&claude.use){const d=await claude.use('downloads');if(d){await d.save({filename:name,data});return}}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=name;a.click()}catch(e){toast('The file was not saved. Try the Google Calendar button.')}}
+function intro(){openSheet(`<h2>Hi, gardener.</h2>${RULES}<button class="primary wide" data-act="begin">Let’s dig</button>${CREDIT}`)}
+async function saveFile(name,data){try{if(window.claude&&claude.use){const d=await claude.use('downloads');if(d){await d.save({filename:name,data});return}}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=name;a.click()}catch(e){toast('Couldn’t save that. Try Google Calendar.')}}
 const demoDay=()=>today()-demoStart,DMAX=150;
 /* the demo lives in memory only, so nothing typed into it is ever written down */
 function storeDemo(){demoKept={S,start:demoStart,day:demoDay(),auto:demoAuto}}
@@ -863,13 +886,13 @@ function scrub(n){n=Math.max(0,Math.min(DMAX,n));const set={...S.set},now=perfor
  storeDemo();calMonth=null;cardMonth={};anim={};for(const h of S.habits)if(before[h.id])anim[h.id]=before[h.id];bits=[];punched=null;refresh();if(view==='garden'&&bg&&!S.banned)drawGarden(performance.now())}
 function play(dir){const same=playing&&play.dir===dir;stop();if(same)return demoBar();if(dir>0&&demoDay()>=DMAX)scrub(0);play.dir=dir;playing=setInterval(()=>{const n=demoDay()+dir;if(!demo||S.banned||n<0||n>DMAX){stop();return demoBar()}scrub(n)},230);demoBar()}
 function stop(){clearInterval(playing);playing=0}
-function demoBar(){$('demo').hidden=!demo;if(!demo)return;const n=Math.max(0,Math.min(DMAX,demoDay()));$('dday').textContent='Day '+n+' · '+fmt(today());if(document.activeElement!==$('drange'))$('drange').value=n;$('dauto').textContent='Punch daily: '+(demoAuto?'On':'Off');$('dauto').className=demoAuto?'on':'';$('dauto').setAttribute('aria-pressed',demoAuto);
+function demoBar(){$('demo').hidden=!demo;if(!demo)return;const n=Math.max(0,Math.min(DMAX,demoDay()));$('dday').textContent='Day '+n;if(document.activeElement!==$('drange'))$('drange').value=n;$('dauto').textContent='Punch '+(demoAuto?'✓':'✕');$('dauto').setAttribute('aria-label','Punch every day automatically');$('dauto').className=demoAuto?'on':'';$('dauto').setAttribute('aria-pressed',demoAuto);
  $('dback').textContent=playing&&play.dir<0?'❚❚':'◀';$('dplay').textContent=playing&&play.dir>0?'❚❚':'▶';document.querySelectorAll('[data-season]').forEach(b=>{const on=+b.dataset.season===demoSeason;b.className=on?'on':'';b.setAttribute('aria-pressed',on)})}
 function toggleDemo(){stop();demoSeason=-1;closeSheet();cardMonth={};punched=null;if(!demo){realSaved=S;demo=true;const d=demoKept;if(d&&valid(d.S)){S=clean(d.S);demoStart=d.start;demoAuto=d.auto!==false;setDemoDay(d.day|0);demoHist={[d.day|0]:JSON.stringify(S)}}else{demoAuto=true;seedDemo()}}else{demo=false;S=realSaved;demoOffset=0}calMonth=null;calFilter='all';anim={};bits=[];settle();go('garden');home();redraw()}
 let realSaved=null;
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[data-date],[data-acc],[data-v],[data-day],[data-cal],[data-toggle],[data-days],[data-slot],[data-pre],#points,[data-lock],[data-lockact],#dauto,#dback,#dplay,[data-season],[data-dex],#exitdemo,#shade,[data-pm]');if(!el)return;const d=el.dataset;if(!session&&!d.lock)return;
  if(el.id==='shade'){if(e.target===el&&S.intro)closeSheet();return}
- if(el.id==='points')return toast(S.points+' point'+(S.points===1?'':'s')+' left. Grow a plant to full bloom to earn more.');
+ if(el.id==='points')return toast(S.points+' point'+(S.points===1?'':'s')+' left. Bloom a plant to win more.');
  if(el.id==='dback')return play(-1);if(el.id==='dplay')return play(1);if(d.season!==undefined){demoSeason=+d.season;bits=[];refresh();return redraw()}if(d.dex)return dexSheet(+d.dex);if(d.lock){lockMode=d.lock;return showLock()}if(d.lockact)return d.lockact==='out'?logOut():pull();
  if(el.id==='dauto'){demoAuto=!demoAuto;save();return demoBar()}
  if(el.id==='exitdemo')return toggleDemo();
@@ -880,19 +903,19 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[dat
  if(a==='open')detail(d.id);else if(a==='close')closeSheet();else if(a==='sow')sow();
  else if(a==='begin'){S.intro=true;save();closeSheet()}else if(a==='gotoday')go('today');else if(a==='goplant'){go('garden');toast('Tap anywhere on the soil.')}
  else if(a==='uproot')uproot(d.id);
- else if(a==='giveup'){if(freeRemove(h)||el.dataset.sure)uproot(d.id);else{el.dataset.sure=1;el.textContent=S.points<=1?'Tap again: this BANS you':'Tap again to give up (-1 point)'}}
+ else if(a==='giveup'){if(freeRemove(h)||el.dataset.sure)uproot(d.id);else{el.dataset.sure=1;el.textContent=S.points<=1?'sure? this BANS you':'sure? tap again (−1 point)'}}
  else if(a==='again'){const o={x:h.x,y:h.y,name:h.name,days:h.days,slot:h.slot};S.habits=S.habits.filter(x=>x!==h);save();go('garden');plantForm(o.x,o.y,{name:o.name,days:o.days,slot:o.slot})}
- else if(a==='rename'){const n=$('rn').value.trim();if(n){h.name=n;save();refresh();toast('Renamed.')}}
+ else if(a==='rename'){const n=$('rn').value.trim();if(n){h.name=n;save();refresh();toast('New name, same roots.')}}
  else if(a==='ics')saveFile('habit-reminder.ics',remind(h).ics);
- else if(a==='export'){seal(S,session).then(env=>{const code=JSON.stringify(env);(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>toast('Backup copied. Paste it somewhere safe.')).catch(()=>openSheet(`<h3>Copy this code</h3><textarea rows="8" readonly>${esc(code)}</textarea><button class="wide" data-act="close">Done</button>`))})}
+ else if(a==='export'){seal(S,session).then(env=>{const code=JSON.stringify(env);(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>toast('Copied! Keep it somewhere safe.')).catch(()=>openSheet(`<h3>Copy this code</h3><textarea rows="8" readonly>${esc(code)}</textarea><button class="wide" data-act="close">Done</button>`))})}
  else if(a==='import')openSheet('<h3>Restore a backup</h3><textarea id="imp" rows="8" placeholder="Paste your backup code"></textarea><div class="row" style="margin-top:8px"><button class="primary" data-act="doimport">Restore</button><button data-act="close">Cancel</button></div>');
- else if(a==='doimport'){(async()=>{try{let o=JSON.parse($('imp').value);if(sealed(o))o=await open_(o,session);if(!valid(o))throw 0;if(S.banned)return;S=clean(o);S.intro=true;save();closeSheet();settle();refresh();toast('Garden restored.')}catch(err){toast('That code could not be opened with this login.')}})()}
+ else if(a==='doimport'){(async()=>{try{let o=JSON.parse($('imp').value);if(sealed(o))o=await open_(o,session);if(!valid(o))throw 0;if(S.banned)return;S=clean(o);S.intro=true;save();closeSheet();settle();refresh();toast('Your garden’s back.')}catch(err){toast('That code doesn’t fit this login.')}})()}
  else if(a==='demo')toggleDemo();else if(a==='demoreset'){seedDemo();cardMonth={};go('garden')}else if(a==='rewind'){scrub(0)}});
 $('drange').addEventListener('input',e=>{stop();scrub(+e.target.value)});$('drange').addEventListener('change',e=>e.target.blur());
 function tapGarden(fx,fy){if(S.banned)return;const X=camX+fx*W,Y=camY+fy*H;
  const near=S.habits.find(h=>Math.hypot(h.x-X,(h.y-Y)*1.8)<15);if(near)return detail(near.id);
  const hit=S.habits.filter(h=>{const p=plants[h.id]&&plants[h.id].p;if(!p)return false;const ph=Math.max(10,p.h*ease(ramp(growth(h),.14,.8)));return Math.abs(X-h.x)<Math.max(11,ph*.2)&&Y<h.y+9&&Y>h.y-ph-26}).sort((a,b)=>Math.hypot(X-a.x,(Y-a.y)*.5)-Math.hypot(X-b.x,(Y-b.y)*.5))[0];
- if(hit)return detail(hit.id);if(!S.set.white&&Y<horizon()+4)return toast('Seeds need soil. Tap the ground.');plantForm(X,Y)}
+ if(hit)return detail(hit.id);if(!S.set.white&&Y<horizon()+4)return toast('Seeds like soil. Tap the ground.');plantForm(X,Y)}
 const fingers=new Map();let drag=null;
 const local=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]};
 const pair=()=>{const[a,b]=[...fingers.values()],r=cv.getBoundingClientRect();return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,fx:((a[0]+b[0])/2-r.left)/r.width,fy:((a[1]+b[1])/2-r.top)/r.height}};
@@ -912,7 +935,7 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden||S.banned||d
  const t0=performance.now();if(sheetLive)sheetLive(now/1000);else if(view==='garden')drawGarden(now);cost=Math.min(150,performance.now()-t0)}
 function tick(){const key=today()+'/'+seasonNow();const died=settle();if(key!==lastKey||died.length){lastKey=key;if(!sheetState)refresh()}else header()}
 function startApp(who,s){session=who;S=s;demo=false;$('lock').classList.remove('show');$('over').classList.remove('show');const died=settle();lastKey=today()+'/'+seasonNow();go('garden');home();redraw();persist();
- if(!S.intro&&!S.banned)intro();else if(died.length&&!S.banned)openSheet(`<h2>While you were away…</h2><p>${died.map(h=>esc(h.name)).join(', ')} died after two missed days.</p><p class="warn">-${died.length} point${died.length>1?'s':''}. ${S.points} left.</p><button class="primary wide" data-act="close">Back to the garden</button>`);
+ if(!S.intro&&!S.banned)intro();else if(died.length&&!S.banned)openSheet(`<h2>Oh no.</h2><p>${died.map(h=>esc(h.name)).join(', ')} didn’t make it. Two days is a long time for a plant.</p><p class="warn">−${died.length} point${died.length>1?'s':''} · ${S.points} left</p><button class="primary wide" data-act="close">Back to the garden</button>`);
  new ResizeObserver(()=>{if(view==='garden'&&!S.banned){layout();clampCam();redraw()}}).observe($('v-garden'));
  setInterval(tick,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();pull()}});requestAnimationFrame(frame)}
 async function boot(){await findStorage();const who=await recall(),local=who&&who.id&&store.get(VKEY+who.id);
