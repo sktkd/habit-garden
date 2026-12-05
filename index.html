@@ -672,10 +672,17 @@ function lifeForms(t){const GY=Math.round(H*.45);fog=0;fogRGB=[22,30,66];const g
  else if(season!==1){const sp=season===0;for(let i=0;i<14;i++){const[a,b,d]=dots[i+300],Y=(b*H+t*(7+d*10))%H,X=(a*W+t*(4+d*6)+Math.sin(t*1.3+i)*9)%W;blade(X,Y,t*(1+d)+i,sp?4:6,sp?2.2:2.7,sp?C.blush:AUT[i%4],{sharp:.7,vein:!sp})}}
  fog=0;
  bits=bits.filter(b=>t-b.t0<1.6);for(const b of bits){const a=t-b.t0;const X=b.x+b.vx*a,Y=b.y+b.vy*a+46*a*a;ball(X,Y,1.4,1.4,b.c)}}
+/* the app lets its bugs sleep through winter; the widget invites a few round anyway, close to the plants */
+function visitors(t){fog=0;fogRGB=[22,30,66];const hs=S.habits.filter(h=>plants[h.id]).slice(-6);if(!hs.length)return;
+ for(let i=0;i<Math.max(2,hs.length);i++){const h=hs[i%hs.length],side=i%2?1:-1,X=h.x-camX+side*18+Math.sin(t*.5+i*2.1)*14,Y=h.y-camY-plants[h.id].p.h*Math.max(.2,growth(h))*.75-12+Math.sin(t*1.15+i*1.7)*10;
+  if(i%2===0){const f=.35+.65*Math.abs(Math.sin(t*9+i)),c=C[['orange','blue','pink','yellow','violet','red'][i%6]];for(const d of[-1,1]){blade(X,Y,d<0?3.7:-.55,6.5*f,2.8,c,{k:1.4,sharp:.45});blade(X,Y,d<0?2.5:.65,5*f,2.2,c,{k:1.4,sharp:.45})}rect(X,Y-2,1,6,'#2a1c18')}
+  else{const d=Math.cos(t*1.4+i)>0?1:-1;ball(X,Y,2.6,2,['#3a2606','#b97d0a','#f5bd1c','#ffe373']);rect(X-d,Y-2,1,4,'#2a1c10');px(X+3*d,Y,'#1c140c');oval(X-d,Y-(Math.sin(t*40+i)>0?4:3),2,1,'#bcdcf2')}}
+ const a=hs[0],X=a.x-camX-22-(t%9),Y=a.y-camY+7;oval(X-1,Y+3,6,0,'#9fb86a');ball(X-3,Y,4,3.6,['#3d2113','#7a4524','#a86a3a','#dca468']);px(X-3,Y,'#3d2113');rect(X,Y+1,6,2,'#c9d58c');line(X+5,Y+1,X+7,Y-3,'#c9d58c');px(X+7,Y-4,'#222');
+ const z=hs[hs.length-1],lx=z.x-camX+16+Math.sin(t*.7)*7,ly=z.y-camY+2;ball(lx,ly,2.6,2,['#4a0a0a','#a81e18','#e0352a','#ff8a70']);rect(lx,ly-2,1,4,'#1a0c0a');px(lx-3,ly,'#1a0c0a')}
 function celebrate(h){const e=plants[h.id];if(!e)return;const t=performance.now()/1000,ph=e.p.h,X=h.x,Y=h.y;for(let i=0;i<(h.state==='grown'?46:18);i++)bits.push({t0:t,x:X+(Math.random()-.5)*12,y:Y-ph*growth(h)*.7,vx:(Math.random()-.5)*46,vy:-20-Math.random()*45,c:i%3?['#17508a','#3f8fd0','#7cc4f0','#e4f6ff']:['#9a5d06','#dc9a0e','#f9ca25','#fff7b0']})}
 function shown(h,now){const a=anim[h.id],g=growth(h);if(!a)return g;const f=clamp((now-a.t0)/(a.dur||1400));if(f>=1){delete anim[h.id];return g}return mix(a.from,g,ease(f))}
 function shownWilt(h,now){const a=anim[h.id],d=wilting(h);if(!a||a.fromD===undefined)return d;return mix(a.fromD,d,ease(clamp((now-a.t0)/(a.dur||1400))))}
-function drawGarden(now){const t=now/1000;setSeason();const L=light(hourNow());night=nightOf(L.h);clampCam();const ox=Math.round(camX),oy=Math.round(camY),sizes={},wilts={};for(const h of S.habits){wilts[h.id]=shownWilt(h,now);sizes[h.id]=shown(h,now)}
+function drawGarden(now){const t=now/1000;setSeason();const L=light(hourNow());night=nightOf(L.h);if(!bare)clampCam();const ox=Math.round(camX),oy=Math.round(camY),sizes={},wilts={};for(const h of S.habits){wilts[h.id]=shownWilt(h,now);sizes[h.id]=shown(h,now)}
  paintBg(sizes);setBuf(W,H);buf.set(bg);const air=S.set.white?[255,255,255]:rgb(theme.dark),all=[];
  const seen=(X,Y,m)=>X>-m&&X<W+m&&Y>-20&&Y<H+m*1.6;
  const addVeg=(v,X,Y,s,dead)=>{if(seen(X,Y,24))all.push([Y,()=>{v.x=X;v.y=Y;airRGB=air;vegLife(v,s,t,dead?.9:0)}])};
@@ -685,7 +692,7 @@ function drawGarden(now){const t=now/1000;setSeason();const L=light(hourNow());n
   for(const v of e.veg)addVeg(v,X+v.dx,Y+v.dy,h.state==='grown'?1:s,h.state==='dead');
   if(seen(X,Y,110))all.push([Y,()=>{fog=0;fogRGB=air;if(s<.07)seed(X,Y,s,.9);else life(e.p,s,t,d)}])}
  all.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());fog=0;
- if(bare)return x.putImageData(img,0,0);
+ if(bare){if(bareLife){lifeForms(t);if(season===3&&night<.5)visitors(t)}return x.putImageData(img,0,0)}
  const mask=buf.slice();buf.fill(0);sky(t);const clouds=buf.slice();buf.set(mask);paintSky(L);for(let i=0;i<buf.length;i++)if(clouds[i]&&!mask[i])buf[i]=clouds[i];
  const flying=bits;bits=bits.map(b=>({...b,x:b.x-ox,y:b.y-oy}));lifeForms(t);const alive=new Set(bits.map(b=>b.t0));bits=flying.filter(b=>alive.has(b.t0));fog=0;fogRGB=[0,0,0];
  if(S.set.tags)for(const h of S.habits){const e=plants[h.id];if(!e)continue;const s=growth(h),X=Math.round(h.x)-ox,top=Math.round(h.y)-oy-Math.max(8,e.p.h*ease(ramp(s,.14,.8)))-20,Y=top+Math.sin(t*3+h.seed)*1.5;
@@ -951,14 +958,23 @@ function startApp(who,s){session=who;S=s;demo=false;$('lock').classList.remove('
  if(!S.intro&&!S.banned)intro();else if(died.length&&!S.banned)openSheet(`<h2>Oh no.</h2><p>${died.map(h=>esc(h.name)).join(', ')} didn’t make it. Two days is a long time for a plant.</p><p class="warn">−${died.length} point${died.length>1?'s':''} · ${S.points} left</p><button class="primary wide" data-act="close">Back to the garden</button>`);
  new ResizeObserver(()=>{if(view==='garden'&&!S.banned){layout();clampCam();redraw()}}).observe($('v-garden'));
  setInterval(tick,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();pull()}});requestAnimationFrame(frame)}
-/* for the home screen widget: unlocks the garden and returns only its plants, on a see-through picture.
-   It never writes back to the sheet. */
-let bare=false;
-window.gardenPicture=async(user,pass)=>{await findStorage();const[,s]=await signIn(String(user).trim().toLowerCase(),pass);S=s;demo=false;quiet=true;settle();quiet=false;
+/* for the home screen widget: unlocks the garden and returns only the garden and its visitors, on a see-through
+   picture made to the widget's exact pixels. It never writes back to the sheet. */
+let bare=false,bareLife=false;
+window.gardenPicture=async(user,pass,size)=>{await findStorage();const[,s]=await signIn(String(user).trim().toLowerCase(),pass);S=s;demo=false;quiet=true;settle();quiet=false;
  if(S.banned)return{banned:true};if(!S.habits.length)return{empty:true};
- bare=true;S.set.white=true;S.set.tags=false;anim={};bits=[];ghost=null;rebuild();const[L,R,T,B]=bounds();Z=1;W=Math.ceil(R-L);H=Math.ceil(B-T);cv.width=W;cv.height=H;camX=L;camY=T;bgKey='';drawGarden(0);
+ bare=true;S.set.white=true;S.set.tags=false;anim={};bits=[];ghost=null;rebuild();
+ const PW=Math.round(size&&size.w||1000),PH=Math.round(size&&size.h||1000),pad=Math.round(Math.min(PW,PH)*.04),now=Date.now()%1e8;
+ const shoot=(w,h,cx,cy,life)=>{Z=1;W=w;H=h;cv.width=W;cv.height=H;camX=cx;camY=cy;bgKey='';bareLife=life;drawGarden(now)};
+ /* first find where the plants really are */
+ const[L,R,T,B]=bounds();shoot(Math.ceil(R-L),Math.ceil(B-T),L,T,false);
  const d=x.getImageData(0,0,W,H).data;let l=W,r=0,t=H,b=0;for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(d[(j*W+i)*4+3]){l=Math.min(l,i);r=Math.max(r,i);t=Math.min(t,j);b=Math.max(b,j)}
- const w=r-l+1,h=b-t+1,k=Math.max(1,Math.min(6,Math.floor(1100/Math.max(w,h)))),out=document.createElement('canvas');out.width=(w+4)*k;out.height=(h+4)*k;const o=out.getContext('2d');o.imageSmoothingEnabled=false;o.drawImage(cv,l,t,w,h,2*k,2*k,w*k,h*k);
+ /* k = screen pixels per garden pixel. Never more than 3, so a young garden stays small and fine instead of blown up */
+ const k=Math.min(3,(PW-2*pad)/(r-l+1),(PH-2*pad)/(b-t+1)),w=Math.ceil(PW/k),h=Math.ceil(PH/k);
+ shoot(w,h,Math.round(L+(l+r+1)/2-w/2),Math.round(T+(t+b+1)/2-h/2),true);
+ const n=Math.max(1,Math.ceil(k)),big=document.createElement('canvas'),out=document.createElement('canvas');
+ big.width=w*n;big.height=h*n;const g=big.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,w*n,h*n);
+ out.width=PW;out.height=PH;const o=out.getContext('2d');o.imageSmoothingEnabled=n!==k;o.imageSmoothingQuality='high';o.drawImage(big,(PW-w*k)/2,(PH-h*k)/2,w*k,h*k);
  return{png:out.toDataURL('image/png').split(',')[1]}};
 async function boot(){await findStorage();const who=await recall(),local=who&&who.id&&store.get(VKEY+who.id);
  if(sealed(local))try{const s=clean(await open_(local,who));startApp(who,s);pull();return}catch(e){await forget()}
