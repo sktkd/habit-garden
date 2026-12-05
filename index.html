@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Habit Garden</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232f6b43' d='M16 3C24 13 27 17 27 21a11 8 0 0 1-22 0C5 17 8 13 16 3z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Roboto+Mono:wght@400;500;700&display=swap">
+<style>
+:root{--paper:#ffffff;--card:#ffffff;--ink:#141414;--dim:#767676;--line:#e9e9e9;--green:#2f6b43;--red:#b3402f;--gold:#d99a1e;
+--head:'Instrument Serif',Georgia,serif;--body:'Roboto Mono',ui-monospace,Menlo,monospace;--cal:Helvetica,'Helvetica Neue',Arimo,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#ffffff;color:var(--ink);font:13px/1.5 var(--body);overscroll-behavior:none}
+#app{border-left:1px solid #f0f0f0;border-right:1px solid #f0f0f0;position:relative;max-width:480px;height:100vh;height:100dvh;margin:0 auto;background:var(--paper);display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.05}
+h1{font-size:30px}h2{font-size:27px}h3{font-size:21px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:42px;padding:8px 12px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+button.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+button.danger{color:var(--red);border-color:var(--red)}
+button:disabled{opacity:.55;cursor:default}
+input[type=password],input[type=text],input[type=number],input[type=time],select,textarea{width:100%;min-height:44px;padding:9px 12px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;font-size:16px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:10px 16px 8px}
+#sub{font-family:var(--cal);font-size:12px;color:var(--dim)}
+#points{display:flex;align-items:center;gap:4px;background:var(--card);border:1.5px solid var(--line);border-radius:30px;padding:5px 11px;min-height:36px;font-weight:700}
+.pip{width:11px;height:11px;border-radius:50% 0 50% 50%;transform:rotate(-45deg);background:var(--green)}
+.pip.off{background:var(--line)}
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;overflow-y:auto;padding:4px 14px 20px;display:none}
+.view.show{display:block}
+#v-garden{padding:0;overflow:hidden}
+#cv{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+#banner{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:center;pointer-events:none}
+#banner button{pointer-events:auto;font-size:12px;background:#fffffff2}
+#fit{position:absolute;right:10px;bottom:46px;font-size:11px;min-height:34px;padding:5px 12px;border-radius:30px;background:#fffffff2}
+#fit[hidden]{display:none}
+#v-garden:has(#hint[style*="none"]) #fit{bottom:10px}
+#hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#fffffff0;color:#767676;border:1px solid #e9e9e9;border-radius:30px;padding:6px 14px;font-size:11px;white-space:nowrap;pointer-events:none}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--card);padding:5px 6px calc(5px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;padding:6px 0;min-width:0;font-size:10px;color:var(--dim);min-height:46px;position:relative}
+nav button.sel{color:var(--ink);font-weight:700}
+nav button.sel::after{content:'';position:absolute;left:50%;bottom:1px;width:18px;height:2px;margin-left:-9px;background:var(--ink)}
+nav b{display:block;font:400 17px/1.15 var(--head);color:inherit;white-space:nowrap}
+#badge{position:absolute;top:0;right:6px;background:var(--red);color:#fff;border-radius:20px;font:700 10px/16px var(--cal);min-width:16px;padding:0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.muted{color:var(--dim);font-size:11px}
+.warn{color:var(--red);font-weight:700;font-size:11px}
+.ok{color:var(--green);font-weight:700;font-size:11px}
+.thumb{width:66px;height:70px;border-radius:10px;image-rendering:pixelated;flex:none;border:1.5px solid var(--line)}
+.acc{border-bottom:1px solid var(--line)}
+.acchead{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:10px 0}
+.acchead .thumb{width:42px;height:45px;border-radius:8px}
+.acctext{flex:1;min-width:0;display:flex;flex-direction:column}
+.accname{font:400 21px/1.15 var(--head);overflow-wrap:anywhere}
+.chev{width:9px;height:9px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg);margin:0 6px 4px 0;transition:transform .2s}
+.acc.open .chev{transform:rotate(225deg);margin-bottom:-4px}
+.accbody{padding:0 0 12px}
+button.link{border:0;background:none;color:var(--dim);font-size:11px;text-decoration:underline;padding:6px 0;min-height:36px}
+.pcard{margin:4px 0 6px;padding:6px 2px;font-family:var(--cal);position:relative;user-select:none;-webkit-user-select:none}
+.ptop{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.ptop b{font-size:15px}
+.ptop button{min-height:36px;width:40px;padding:0;border:0;background:none;font:20px var(--cal)}
+.ptop button:disabled{opacity:.18}
+.pgrid{display:grid;grid-template-columns:repeat(7,1fr);justify-items:stretch}
+.wd{font-size:11px;color:var(--dim);text-align:center;padding:2px 0 4px}
+button.date{position:relative;height:44px;min-height:0;padding:0;border:0;border-radius:0;background:none;font:15px var(--cal);touch-action:manipulation}
+button.date.off{color:#c9c9c9}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;pointer-events:none}
+.date.today .num{box-shadow:0 0 0 1.5px var(--green);color:var(--green);font-weight:700}
+.hole,.chad,.ring,.die{position:absolute;left:calc(50% + var(--dx));top:calc(50% + var(--dy));width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none}
+.hole{background:#8e8b83;box-shadow:inset 0 5px 4px -1px #000a,inset 0 0 0 1px #6f6c65,0 1.5px 0 #fff}
+.hole.fresh{animation:cut .42s cubic-bezier(.2,.9,.3,1.5) .09s backwards}
+.chad,.ring,.die{z-index:3}
+.chad{background:#fff;border:1px solid #cfcfcf;box-shadow:0 3px 6px #0004;animation:drop .85s cubic-bezier(.45,0,.9,.55) .1s both}
+.ring{border:2px solid var(--green);animation:ring .5s ease-out .09s both}
+.die{background:radial-gradient(circle at 35% 30%,#888,#222 70%);box-shadow:0 8px 12px #0006;animation:stamp .24s ease-in both}
+.pcard.shake{animation:shake .38s linear .09s}
+@keyframes stamp{0%{transform:scale(2.2);opacity:0}45%{transform:scale(.85);opacity:1}70%{opacity:1}100%{transform:scale(1.3);opacity:0}}
+@keyframes cut{from{transform:scale(0)}}
+@keyframes drop{0%{transform:none;opacity:1}100%{transform:translate(16px,96px) rotate(230deg) scaleY(.45);opacity:0}}
+@keyframes ring{from{transform:scale(.8);opacity:.9}to{transform:scale(2.1);opacity:0}}
+@keyframes shake{0%,100%{transform:none}15%{transform:translate(0,4px) rotate(.5deg)}35%{transform:translate(-4px,-1px) rotate(-.5deg)}55%{transform:translate(3px,1px)}75%{transform:translate(-2px,0)}}
+.mystery{display:flex;gap:12px;align-items:center;border:1px dashed #d6d6d6;border-radius:12px;padding:10px;margin-top:14px}
+.mystery canvas{width:76px;height:82px;image-rendering:pixelated;flex:none}
+#demo{border-top:1px solid var(--line);padding:7px 14px 5px;font-family:var(--cal)}
+#demo[hidden]{display:none}
+#demo .between{align-items:center}
+#demo button{font-size:11px;min-height:32px;padding:4px 10px}
+#drange{flex:1;min-width:0;height:34px;accent-color:var(--ink);touch-action:none}
+.drow{display:flex;align-items:center;gap:8px;margin:4px 0}
+#demo .drow button{width:38px;padding:0;flex:none}
+.seasons{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#demo .seasons button{padding:2px;border-radius:30px;min-height:30px}
+#demo .seasons button.on,#demo button.on{background:var(--ink);color:#fff}
+#demo:not([hidden])~#toast{bottom:224px}
+.bar{height:6px;background:var(--line);border-radius:6px;margin-bottom:14px;overflow:hidden}.bar div{height:100%;background:var(--green)}
+.mine{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.mine button{display:flex;flex-direction:column;align-items:center;padding:6px 6px 9px;border-radius:12px;min-width:0}
+.mine canvas{width:100%;aspect-ratio:14/15;image-rendering:pixelated}
+.dn{font:700 10px var(--cal);color:var(--dim);letter-spacing:.04em}
+.empty{border:1px dashed #d6d6d6;border-radius:12px;padding:18px;text-align:center;color:var(--dim);font-size:12px}
+details{border-bottom:1px solid var(--line)}
+summary{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary b{font:400 19px var(--head)}
+.index{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding-bottom:12px}
+.index>*{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);border-radius:10px;padding:7px 2px;font-size:11px;min-width:0;color:#b5b5b5}
+.index>button{color:var(--ink);min-height:0;line-height:1.3}
+.index i{width:14px;height:14px;border-radius:50%;background:#eee}
+.wide{width:100%}
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-family:var(--cal)}
+.cal .dow{text-align:center;font-size:11px;color:var(--dim);font-weight:700}
+.cal button{font-family:var(--cal);min-height:46px;padding:2px;border-radius:9px;font-size:14px;position:relative}
+.cal button.full{background:var(--green);color:#fff;border-color:var(--green)}
+.cal button.part{background:#e6f0e8}
+.cal button.miss{background:#fff;color:var(--red);border-color:var(--red)}
+.cal button.today{box-shadow:0 0 0 2.5px var(--gold)}
+.cal button.pick{outline:2.5px solid var(--ink)}
+.cal i{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);font-style:normal;font-size:9px;opacity:.8}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stats div{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:10px;color:var(--dim)}
+.stats b{display:block;font:400 28px/1.1 var(--cal);color:var(--ink)}
+label.f{display:block;margin:12px 0 5px;font-weight:700;font-size:11px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:36px;padding:5px 10px;font-size:12px;border-radius:30px}
+.swatch{width:36px;height:36px;border-radius:50%!important;padding:0!important}
+.swatch.on{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
+#shade{position:absolute;inset:0;background:#0000002e;display:none;align-items:flex-end;z-index:5}
+#shade.show{display:flex}
+#sheet{width:100%;max-height:92%;overflow-y:auto;background:var(--paper);border-radius:18px 18px 0 0;border-top:1px solid var(--line);padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+#sheet canvas.big{display:block;width:100%;max-width:290px;margin:8px auto;border-radius:14px;image-rendering:pixelated;border:1.5px solid var(--line)}
+#toast{position:absolute;left:14px;right:14px;bottom:86px;background:var(--ink);color:#fff;border-radius:12px;padding:11px 14px;text-align:center;font-size:12px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:8}
+#toast.show{opacity:1}
+#over{position:absolute;inset:0;z-index:9;background:var(--paper);display:none;flex-direction:column;justify-content:center;gap:14px;padding:30px;text-align:center}
+#over.show{display:flex}
+#lock{position:absolute;inset:0;z-index:10;background:var(--paper);display:none;overflow-y:auto;padding:28px 24px calc(28px + env(safe-area-inset-bottom))}
+#lock.show{display:flex}
+#lock form{margin:auto;width:100%;max-width:340px}
+#lock h1{font-size:44px}
+#lock .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:18px 0 4px}
+#lock .keep{display:flex;gap:8px;align-items:center;margin:12px 0;font-size:12px;min-height:32px}
+#lock .keep input{width:18px;height:18px;accent-color:var(--ink)}
+#lock .warn{margin:8px 0;min-height:0}
+ol{padding-left:20px}li{margin:6px 0}
+a.btn{display:inline-block;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div id="app">
+<header><div><h1>Habit Garden</h1><div id="sub"></div></div><button id="points" aria-label="Points"></button></header>
+<main>
+<section class="view show" id="v-garden"><canvas id="cv" tabindex="0" aria-label="Your garden. Drag to move around, tap to plant a habit."></canvas><div id="banner"></div><button id="fit" hidden></button><div id="hint"></div></section>
+<section class="view" id="v-today"></section>
+<section class="view" id="v-dex"></section>
+<section class="view" id="v-cal"></section>
+<section class="view" id="v-shed"></section>
+</main>
+<div id="demo" hidden><div class="between"><b id="dday"></b><div class="row"><button id="dauto"></button><button id="exitdemo">Exit demo</button></div></div><div class="drow"><button id="dback" aria-label="Play in reverse">◀</button><input type="range" id="drange" min="0" max="150" step="1" value="0" aria-label="Demo day"><button id="dplay" aria-label="Play forward">▶</button></div><div class="seasons" role="group" aria-label="Season"><button data-season="-1">Auto</button><button data-season="0">Spring</button><button data-season="1">Summer</button><button data-season="2">Autumn</button><button data-season="3">Winter</button></div></div>
+<nav>
+<button data-v="garden" class="sel"><b>Garden</b>plant</button>
+<button data-v="today"><b>Today</b>punch<span id="badge" hidden></span></button>
+<button data-v="dex"><b>Plants</b>collection</button>
+<button data-v="cal"><b>Calendar</b>history</button>
+<button data-v="shed"><b>Shed</b>settings</button>
+</nav>
+<div id="shade"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+<div id="lock"></div>
+<div id="over" class="show"><h2>Opening your garden…</h2></div>
+</div>
+<script>
+let season=3,night=0,theme,deco,airRGB=[255,255,255];
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const clamp=v=>Math.max(0,Math.min(1,v)),ramp=(v,a,b)=>clamp((v-a)/(b-a)),ease=v=>v*v*(3-2*v),mix=(a,b,t)=>a+(b-a)*t;
+
+/* ---------- pixel buffer ---------- */
+let img,buf,BW=0,BH=0,fog=0,fogRGB=[0,0,0],cache=new Map();
+
+let cur=null,curF=-1,curT=null;
+function col(hex){if(fog!==curF||fogRGB!==curT){curF=fog;curT=fogRGB;const id=fog+'/'+fogRGB;cur=cache.get(id);if(!cur)cache.set(id,cur=new Map())}let v=cur.get(hex);if(v===undefined){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=mix(r,fogRGB[0],fog)|0;g=mix(g,fogRGB[1],fog)|0;b=mix(b,fogRGB[2],fog)|0;v=(255<<24|b<<16|g<<8|r)>>>0;cur.set(hex,v)}return v}
+function px(X,Y,c){X=Math.round(X);Y=Math.round(Y);if(X>=0&&Y>=0&&X<BW&&Y<BH)buf[Y*BW+X]=col(c)}
+function rect(X,Y,w,h,c){for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(X+i,Y+j,c)}
+function oval(cx,cy,rx,ry,c){cx=Math.round(cx);cy=Math.round(cy);for(let j=-Math.ceil(ry);j<=ry;j++){const k=1-j*j/((ry+.4)**2);if(k<0)continue;const w=Math.round(rx*Math.sqrt(k));for(let i=-w;i<=w;i++)px(cx+i,cy+j,c)}}
+/* shaded ball: palette = [outline, dark, mid, light] */
+function ball(cx,cy,rx,ry,p){cx=Math.round(cx);cy=Math.round(cy);if(rx<1){px(cx,cy,p[2]);return}for(let j=-Math.ceil(ry);j<=ry;j++)for(let i=-Math.ceil(rx);i<=rx;i++){const u=i/(rx+.3),v=j/(ry+.3),d=u*u+v*v;if(d>1)continue;const l=-u*.55-v*.8;px(cx+i,cy+j,d>.74&&l<.2?p[0]:l>.45?p[3]:l>-.15?p[2]:p[1])}}
+/* a petal or leaf growing from (X,Y) at angle a. o: sharp tip, notch, vein, teeth, squash */
+function blade(X,Y,a,len,wid,p,o={}){if(len<1)return;const ca=Math.cos(a),sa=Math.sin(a),sq=o.sq||1,wm=Math.max(wid,.7),ex=len*ca,ey=len*sa,sx=wm*Math.abs(sa)+1,sy=wm*Math.abs(ca)+1,j0=Math.floor((Math.min(0,ey)-sy)*sq),j1=Math.ceil((Math.max(0,ey)+sy)*sq),i0=Math.floor(Math.min(0,ex)-sx),i1=Math.ceil(Math.max(0,ex)+sx);
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const jj=j/sq,u=(i*ca+jj*sa)/len,v=-i*sa+jj*ca;if(u<0||u>1||v>wm||v<-wm)continue;
+  let w=wid*Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(u,o.k||.8))),o.sharp||.7);if(u<.1)w=Math.max(w,.7);
+  if(o.teeth)w*=1-((u*len/3)%1)*.28;if(o.notch&&u>1-o.notch&&Math.abs(v)<(u-1+o.notch)*wid*2.2)continue;
+  if(Math.abs(v)>w)continue;const side=v/(w||1);let c=side<0?p[2]:p[1];
+  if(Math.abs(side)>.72&&w>1.4)c=side<0?p[1]:p[0];else if(side<-.1&&side>-.55&&u>.35)c=p[3];
+  if(u<.2)c=p[1];if(o.vein&&w>1.6){if(Math.abs(v)<.55&&u<.85)c=p[3];else if(Math.abs((u*len*.5-Math.abs(v)*.7)%3.4)<.5&&Math.abs(side)<.75)c=p[0]}
+  if(o.stripe&&w>1.8&&Math.abs(v)<.5&&u>.25&&u<.8)c=p[1];
+  if(u>.93&&len>5)c=side<0?p[2]:p[0];px(X+i,Y+j,c)}}
+/* curved stem, returns point(t) */
+function stem(X,Y,tx,ty,bend,w,p,hairs){const mx=(X+tx)/2+bend,my=(Y+ty)/2,pt=t=>[(1-t)**2*X+2*t*(1-t)*mx+t*t*tx,(1-t)**2*Y+2*t*(1-t)*my+t*t*ty];
+ const n=Math.ceil(Math.hypot(tx-X,ty-Y)*1.4)+2;for(let i=0;i<=n;i++){const t=i/n,[a,b]=pt(t),ww=Math.max(1,Math.round(w*(1-t*.45)));for(let k=0;k<ww;k++)px(a-ww/2+k+.5,b,k===0&&ww>1?p[3]:k===ww-1&&ww>2?p[0]:p[1]);if(hairs&&i%4===0)px(a+(i%8?-1:1)*(ww/2+1),b-1,p[2])}return pt}
+
+/* ---------- palettes: [outline, dark, mid, light] ---------- */
+let LEAF;const GREEN=[['#183d24','#2c6a34','#47913f','#8cc65a'],['#173a36','#2a6253','#44876b','#8dc4a0'],['#2a4017','#4c6e23','#779a30','#bcd35a'],['#123222','#1f5333','#32764a','#62a868']];
+const C={red:['#6e0f26','#b31f38','#e23f4a','#ff8a7d'],pink:['#8c2358','#cc4786','#f277ae','#ffbcd8'],blush:['#a8566a','#df8e98','#f7bdbb','#fff0e6'],orange:['#8f3208','#cf5a12','#f58a24','#ffc561'],yellow:['#9a5d06','#dc9a0e','#f9ca25','#fff08a'],white:['#8a90a0','#c4cbd2','#eef0ec','#ffffff'],violet:['#34206a','#5b3da6','#8664d2','#bfa3f5'],blue:['#17306e','#2c56ae','#4d83dc','#9cc2ff'],plum:['#3d0d3a','#76206a','#ab3d93','#e37fc4'],cream:['#9a7d45','#d3b878','#eeddac','#fff8dd']};
+const NAMES={daffodil:'Daffodil',snowdrop:'Snowdrop',hellebore:'Winter rose',holly:'Holly',pumpkin:'Pumpkin',daisy:'Daisy',cosmos:'Cosmos',sunflower:'Sunflower',rose:'Rose',tulip:'Tulip',poppy:'Poppy',lavender:'Lavender',foxglove:'Foxglove',lupine:'Lupine',hydrangea:'Hydrangea',dahlia:'Dahlia',iris:'Iris',fern:'Fern',grass:'Feather grass',lily:'Water lily'};
+const COLORS={daffodil:['yellow','yellow','white','cream'],snowdrop:['white'],hellebore:['white','blush','plum','cream'],holly:['red'],pumpkin:['orange','orange','cream','yellow'],daisy:['white','white','yellow','pink'],cosmos:['pink','plum','white','orange'],sunflower:['yellow','yellow','orange'],rose:['red','pink','blush','cream','orange'],tulip:['red','yellow','pink','violet','orange','white'],poppy:['red','orange','red','blush'],lavender:['violet','violet','blue','plum'],foxglove:['pink','plum','cream','violet'],lupine:['violet','blue','pink','yellow'],hydrangea:['blue','violet','pink','white'],dahlia:['red','orange','plum','pink','yellow'],iris:['violet','blue','yellow','plum'],fern:['white'],grass:['cream'],lily:['pink','white','blush','yellow']};
+const HEIGHT={daffodil:62,snowdrop:44,hellebore:52,holly:92,pumpkin:46,daisy:66,cosmos:88,sunflower:140,rose:86,tulip:70,poppy:80,lavender:68,foxglove:128,lupine:104,hydrangea:68,dahlia:78,iris:84,fern:48,grass:96,lily:20};
+
+/* ---------- flower heads ---------- */
+function sepals(X,Y,s,g,up){for(let i=-2;i<=2;i++)blade(X,Y+s*.2,-1.5708+i*(.35+up),s*(1-Math.abs(i)*.1),s*.24,g,{sharp:1.1})}
+function bud(X,Y,s,c,g,k){oval(X,Y-s*.6,s*.55+1,s*.75+1,g[0]);ball(X,Y-s*.6,s*.5,s*.7,g);if(k>.25){ball(X,Y-s*(.75+k*.25),s*.38*k+.6,s*.6*k+.5,c)}sepals(X,Y,s*(1.15-k*.2),g,k*.15)}
+function radial(X,Y,R,n,p,o,rot,wid,sq,cup){const list=[];for(let i=0;i<n;i++)list.push(i/n*6.2832+rot);list.sort((a,b)=>Math.sin(a)-Math.sin(b));
+ for(const a of list){const ay=Math.sin(a)*sq-cup,ax=Math.cos(a),ang=Math.atan2(ay,ax),l=R*Math.min(1.15,Math.hypot(ax,ay));blade(X,Y,ang,l,wid,p,o)}}
+function disk(X,Y,rx,ry,p,dot){ball(X,Y,rx,ry,p);const n=Math.round(rx*ry*.9);for(let i=1;i<n;i++){const r=Math.sqrt(i/n)*.86,a=i*2.39996;if(i%2)px(X+Math.cos(a)*r*rx,Y+Math.sin(a)*r*ry,i%4===1?dot:p[0])}}
+function head(k,X,Y,s,o,c,g,q){const e=ease(o);
+ if(k==='daffodil'){const R=s*(.45+.8*e),cup=mix(1.25,0,e);radial(X,Y,R,6,c===C.white?C.white:[c[1],c[2],c[3],'#fffbd0'],{k:.95,sharp:.65,stripe:1},q,R*.34,.72,cup);const w=s*.36*(.5+.5*e);blade(X,Y+1,1.75,s*.55*e+2,w,C.orange,{k:1.8,sharp:.35});ball(X-1,Y+1+s*.5*e,w+1,w*.65+.5,C.orange);oval(X-1,Y+1+s*.5*e,w*.55,w*.3,C.orange[0])}
+ else if(k==='daisy'){const R=s*(.45+.75*e),sq=.62,cup=mix(1.3,.05,e);radial(X,Y+1,R*.92,13,[c[0],c[0],c[1],c[2]],{k:.75},q+.24,R*.15,sq,cup);radial(X,Y,R,13,c,{k:.8,stripe:1},q,R*.16,sq,cup);disk(X,Y-1,s*.34,s*.24,C.yellow,'#fff6b0')}
+ else if(k==='cosmos'){const R=s*(.45+.85*e),cup=mix(1.2,0,e);radial(X,Y,R,8,c,{k:1.15,notch:.14,vein:1},q,R*.37,.68,cup);disk(X,Y-1,s*.22,s*.16,C.yellow,'#7a3a08')}
+ else if(k==='sunflower'){const R=s*(.55+.75*e),cup=mix(1.25,0,e);radial(X,Y,R*1.05,15,C.orange,{sharp:1},q+.2,R*.17,.82,cup);radial(X,Y,R,15,c,{sharp:1,stripe:1},q,R*.18,.82,cup);disk(X,Y,R*.47*(.5+.5*e),R*.4*(.5+.5*e),['#2a1508','#4d2a10','#75421a','#a8682a'],'#e0a23a')}
+ else if(k==='poppy'){const R=s*(.5+.75*e),cup=mix(1.1,.15,e);for(const[a,l]of[[-2.25,.95],[-.9,.95],[-1.57,1.05]])blade(X,Y+2,a,R*l,R*.62*(.5+.5*e),[c[0],c[0],c[1],c[2]],{k:1.5,sharp:.45,vein:e>.6});
+  disk(X,Y-R*.2,s*.26,s*.2,['#14100f','#25202a','#4a4450','#8a8470'],'#c9d28a');for(const a of[mix(-2,3.05,e),mix(-1.1,.1,e)])blade(X,Y+1,a,R*1.05,R*.52,c,{k:1.5,sharp:.45,sq:.72});if(e>.5)blade(X,Y,1.57,R*.65,R*.8*e,c,{k:1.6,sharp:.4,sq:.9})}
+ else if(k==='tulip'){const h=s*(1.25+.4*e),sp=.12+.34*e;blade(X,Y,-1.5708,h*1.05,s*.38,[c[0],c[0],c[1],c[2]],{k:.9,sharp:.8});blade(X-1,Y,-1.5708-sp,h,s*.46,c,{k:.85,sharp:.75});blade(X+1,Y,-1.5708+sp,h,s*.46,[c[0],c[1],c[1],c[2]],{k:.85,sharp:.75});blade(X,Y+1,-1.5708+q*.02,h*.86,s*.45*(1-.15*e),c,{k:.75,sharp:.65,stripe:1})}
+ else if(k==='rose'){const R=s*(.55+.6*e);sepals(X,Y+R*.45,R*1.15,g,.5);ball(X,Y,R,R*.82,c);
+  const rings=[[1,.0,5],[.74,-.1,5],[.5,-.18,4],[.28,-.24,3]];rings.forEach(([f,dy,n],ri)=>{for(let i=0;i<n;i++){const a=q+ri*1.9+i*6.283/n,rr=R*f*(.55+.1*e),cx=X+Math.cos(a)*rr*.55,cy=Y+dy*R+Math.sin(a)*rr*.42,pr=R*f*.52;
+   for(let t=-1.25;t<=1.25;t+=.07){const aa=a+t,ex=cx+Math.cos(aa)*pr,ey=cy+Math.sin(aa)*pr*.78;px(ex,ey,c[0]);px(ex-Math.cos(aa),ey-Math.sin(aa),Math.sin(aa)>.1?c[3]:c[2]);if(pr>4)px(ex-Math.cos(aa)*2,ey-Math.sin(aa)*2,c[2])}}});
+  oval(X,Y-R*.24,R*.12,R*.09,c[0]);px(X-1,Y-R*.28,c[3])}
+ else if(k==='dahlia'){const R=s*(.5+.75*e),cup=mix(1.2,.05,e);[[1,15],[.78,13],[.56,10],[.36,7]].forEach(([f,n],i)=>radial(X,Y-i*1.6,R*f,n,i%2?[c[0],c[1],c[2],c[3]]:[c[0],c[0],c[1],c[2]],{sharp:.95},q+i*.31,R*f*.17,.7,cup+i*.22));ball(X,Y-6*e-1,s*.14+.5,s*.11+.5,c)}
+ else if(k==='iris'){const R=s*(.45+.75*e);for(const a of[-2.05,-1.1,-1.57])blade(X,Y,a,R*1.15,R*.3,c,{k:1.1,vein:1});for(const a of[mix(-2.1,2.75,e),mix(-1,.4,e),mix(-1.57,1.57,e)]){blade(X,Y,a,R,R*.34,[c[0],c[0],c[1],c[2]],{k:1.4,sharp:.55,sq:.85});if(e>.5)blade(X,Y,a,R*.5,R*.09,C.yellow,{})}ball(X,Y-1,2,2,c)}
+}
+
+/* ---------- whole plants ---------- */
+function seed(X,Y,s,sc){const k=ramp(s,0,.07);oval(X,Y+2,9*sc,3*sc,'#35221a');oval(X,Y+1,7*sc,2*sc,'#5a3b28');ball(X,Y-1,3.2*sc,2.4*sc,['#5c3b14','#a8742f','#d6a456','#f6d995']);px(X-sc,Y-2,'#fff2c9');if(k>.55){stem(X,Y-2,X+2,Y-2-(k-.5)*12*sc,2,1,['','#cfe98a','',  '#cfe98a'])}}
+function sprout(X,Y,s,sc,g){const k=ramp(s,.07,.2);oval(X,Y+2,8*sc,2.5*sc,'#35221a');oval(X,Y+1,5*sc,1.5*sc,'#5a3b28');const h=(4+13*k)*sc,pt=stem(X,Y,X+1,Y-h,-2,2*sc,g),[a,b]=pt(1),l=(3+7*k)*sc,op=ease(k);blade(a,b,mix(-1.8,-2.95,op),l,l*.38,g,{vein:k>.5});blade(a,b,mix(-1.35,-.2,op),l,l*.38,g,{vein:k>.5});if(k>.6)blade(a,b,-1.55,l*.55*(k-.4),l*.2,g,{})}
+function plant(p,s,t){if(p.kind==="odd")return odd(p,s,t);const X=p.x,Y=p.y,sc=p.sc,g=p.leaf,k=p.kind,c=C[p.color];
+ if(k!=='lily'){if(s<.07)return seed(X,Y,s,Math.max(.8,sc));if(s<.2)return sprout(X,Y,s,Math.max(.8,sc),g)}
+ const m=ease(ramp(s,.14,.8)),o=ramp(s,.76,1),b=ramp(s,.6,.78),sw=Math.sin(t*1.2+p.phase)*2.2*m*sc,H0=p.h,h=Math.max(14*sc,H0*m),R=p.r;
+ const flower=(i,tx,ty,size,kind)=>{let oo=clamp(o*1.35-i*.12);if(['daisy','cosmos','tulip','poppy'].includes(k))oo*=1-.72*night;if(s<.58)return;if(oo<=0)bud(tx,ty,size*(.35+.4*b),c,g,ramp(b-i*.1,.35,1));else head(kind||k,tx,ty,size,oo,c,g,R[i]*6)};
+ if(['daisy','cosmos','poppy','dahlia','rose','iris','tulip','sunflower','daffodil'].includes(k)){
+  const T={daisy:[[0,1,1],[-.34,.72,.82],[.36,.8,.88],[-.14,.5,.65]],cosmos:[[0,1,1],[-.38,.78,.85],[.34,.62,.8],[.14,.86,.7]],poppy:[[0,1,1],[-.3,.74,.85],[.32,.56,.75]],dahlia:[[0,1,1],[-.42,.66,.8],[.4,.74,.76]],rose:[[0,1,1],[-.46,.74,.9],[.44,.68,.86],[-.2,.48,.74],[.22,.42,.7]],iris:[[0,1,1],[.28,.72,.82]],daffodil:[[0,1,1],[-.34,.76,.88],[.32,.84,.92],[.1,.58,.8]],tulip:[[0,1,1],[-.26,.74,.85],[.28,.82,.9]],sunflower:[[0,1,1],[.3,.58,.55]]}[k];
+  const hs={daisy:11,cosmos:14,poppy:15,dahlia:15,rose:12.5,iris:14,daffodil:12,tulip:10,sunflower:21}[k]*sc,flop=k==='tulip'||k==='iris'||k==='daffodil';
+  if(flop)for(let i=0;i<(k==='tulip'?5:9);i++){const side=i%2?1:-1,l=h*(k!=='tulip'?.5+R[i+9]*.34:.48+R[i+9]*.26)*ramp(s,.16+i*.025,.7);blade(X+side*i*.7,Y,-1.5708+side*(.1+R[i+20]*(k!=='tulip'?.42:.55)),l,(k!=='tulip'?3.2:6.5)*sc,g,{k:.65,stripe:1,sharp:.9})}
+  if(k==='rose'||k==='dahlia'||k==='daisy'){const n=k==='daisy'?12:26;for(let i=0;i<n;i++){const u=R[i+30]*2-1,v=R[i+60],gr=ramp(s,.18+v*.2,.55+v*.2);if(gr<=0)continue;const lx=X+u*h*(k==='daisy'?.2:.32)+sw*v*.5,ly=Y-h*(k==='daisy'?v*.3:.08+v*.5);stem(X,Y-h*v*.25,lx,ly,u*3,1,g);blade(lx,ly,(u<0?3.14:0)+(R[i+90]-.5)*1.6-.25*(u<0?-1:1),(k==='daisy'?13:12)*sc*gr,(k==='daisy'?2.6:5)*sc*gr,LEAF[(p.li+(i%5?0:1))%4],{vein:1,teeth:k!=='dahlia'?1:0,sharp:.85})}}
+  for(let i=T.length-1;i>=0;i--){const[dx,fh,fs]=T[i],tx=X+dx*H0*.62*m+p.lean*m+sw*fh,ty=Y-h*fh,pt=stem(X+dx*6*sc,Y,tx,ty,-dx*14*sc+(R[i]-.5)*6,(k==='sunflower'?5:2.4)*sc,g,k==='sunflower'||k==='poppy');
+   if(!flop){const nl=k==='sunflower'?5:k==='rose'?2:3;for(let j=1;j<=nl;j++){const f=j/(nl+1.4),gr=ramp(m,f*.65,f*.65+.35);if(gr<=0)continue;const[a,bb]=pt(f),side=(j+i)%2?1:-1,ang=side>0?-.35+(R[j+i]-.5)*.5:3.49+(R[j+i]-.5)*.5;
+     if(k==='cosmos'){for(let n=0;n<5;n++)blade(a+side*n*2.6*gr,bb-n*1.2*gr,ang+(n%2?.8:-.8),9*sc*gr,1*sc,g,{});blade(a,bb,ang,17*sc*gr,.9,g,{})}
+     else if(k==='poppy')blade(a,bb,ang,19*sc*gr,4.5*sc*gr,g,{vein:1,teeth:1,sharp:1})
+     else blade(a,bb,ang,(k==='sunflower'?31:14)*sc*gr*(1-f*.3),(k==='sunflower'?13:5.5)*sc*gr,g,{vein:1,teeth:1,sharp:.85,k:.65})}}
+   flower(i,tx,ty,hs*fs)}
+ }else if(k==='lavender'){
+  for(let i=0;i<34;i++){const u=R[i]*2-1;blade(X+u*8*sc,Y,-1.5708+u*1.15,(14+R[i+40]*24)*sc*m,1.5*sc,[g[0],g[1],'#6f9c7e','#b7d3b0'],{})}
+  for(let i=0;i<13;i++){const u=(i/12)*2-1,fh=.68+R[i+80]*.32,tx=X+u*H0*.5*m+sw*fh,ty=Y-h*fh*(1-u*u*.2),pt=stem(X+u*6,Y,tx,ty,-u*8,1,g);
+   if(s>.55){const n=Math.round(3+10*ramp(s,.55,.86));for(let j=0;j<n;j++){const[a,bb]=pt(1-j*.033),oo=o*1.3-j*.03>R[j+i]*.5,pal=oo?c:[g[0],g[1],g[2],c[2]],w=(1.6+Math.min(j,4)*.3)*sc;ball(a-w*.8,bb,w,w*.8,pal);ball(a+w*.8,bb+1.5,w,w*.8,pal)}const[a,bb]=pt(1);ball(a,bb-2,1.5*sc,2*sc,c)}}
+ }else if(k==='foxglove'||k==='lupine'){
+  for(let i=0;i<11;i++){const side=i%2?1:-1,gr=ramp(s,.15+i*.015,.62);if(k==='foxglove')blade(X,Y-i,(side>0?0:3.14)-side*(.12+R[i]*.75),(24+R[i+20]*16)*sc*gr,8*sc*gr,g,{vein:1,teeth:1,sharp:.9});
+   else{const tx=X+side*(8+R[i]*22)*sc*gr,ty=Y-(6+R[i+20]*28)*sc*gr;stem(X,Y,tx,ty,side*3,1,g);for(let n=0;n<8;n++)blade(tx,ty,n*.785+R[n],12*sc*gr,2.4*sc*gr,g,{sharp:1,stripe:1,sq:.55})}}
+  for(let n=2;n>=0;n--){const dx=[0,-.24,.25][n],f=[1,.64,.74][n],tx=X+dx*H0*m+sw*f,ty=Y-h*f,pt=stem(X+dx*8,Y,tx,ty,-dx*9,2.6*sc,g,1);if(s<.52)continue;
+   const num=k==='foxglove'?13:19,span=.56;for(let j=num-1;j>=0;j--){const q=j/num,[a,bb]=pt(1-q*span),bloom=clamp(o*1.7-(1-q)*.75),side=j%2?1:-1,sz=(.35+.65*q)*sc*f*ramp(s,.52,.72);
+    if(k==='foxglove'){if(bloom<=0){ball(a+side*3*sz,bb,2.6*sz,3.2*sz,[g[0],g[1],g[2],c[2]])}else{const bx=a+side*(3+5*bloom)*sz,by=bb+2;blade(a+side,bb-2,1.5708-side*.55,(7+7*bloom)*sz,(2+3.4*bloom)*sz,c,{k:1.7,sharp:.4});if(bloom>.5){const mx=bx+side*sz,my=by+9*sz;oval(mx,my,3.4*sz,1.8*sz,c[3]);oval(mx,my,2*sz,1*sz,c[0]);px(mx-1,my,c[3]);px(mx+1,my-1,'#fff3e0')}}}
+    else{const w=(2+5*q)*sc*f*ramp(s,.52,.72);for(const d of[-1,1,0]){const pal=bloom>0?(d===0&&j%3===0?C.white:c):[g[0],g[1],g[2],g[3]];ball(a+d*w,bb+(d?0:2),(1.6+1.7*bloom)*sz+.5,(1.4+1.5*bloom)*sz+.5,pal);if(bloom>.6)blade(a+d*w,bb+(d?0:2),-1.57+d*.5,4*sz,1.6*sz,c,{})}}}
+   const[a,bb]=pt(1);bud(a,bb,3.5*sc,c,g,o*.6)}
+ }else if(k==='hydrangea'){
+  const rad=h*.55;for(let i=0;i<30;i++){const u=R[i]*2-1,v=R[i+30],gr=ramp(s,.16+v*.18,.58+v*.15);const lx=X+u*rad*.95*m,ly=Y-v*h*.7;stem(X,Y,lx,ly,u*3,1.5,g);blade(lx,ly,(u<0?3.14:0)+(R[i+60]-.5)*1.8,17*sc*gr,8*sc*gr,LEAF[(p.li+(i%4?0:1))%4],{vein:1,teeth:1,sharp:.9,k:.7})}
+  [[-.62,.7,.85],[.6,.66,.82],[0,1,1],[-.04,.74,.82]].forEach(([dx,fh,fs],n)=>{const cx=X+dx*rad+sw*fh,cy=Y-h*fh,rr=18*sc*fs*(.35+.65*ramp(s,.55,.95));if(s<.52)return;stem(X,Y,cx,cy,dx*5,2,g);
+   for(let i=0;i<34;i++){const r=Math.sqrt((i+.5)/34),a=i*2.39996+n,fx=cx+Math.cos(a)*r*rr,fy=cy+Math.sin(a)*r*rr*.76,oo=clamp(o*1.8-r*.7);if(oo<=0)ball(fx,fy,2*sc,2*sc,[g[0],g[1],g[2],g[3]]);else{const pal=i%5===0?[c[0],c[2],c[3],'#ffffff']:i%3===0?[c[0],c[0],c[1],c[2]]:c;for(let q=0;q<4;q++)blade(fx,fy,q*1.5708+i*.7,(2+3.8*oo)*sc,2.4*oo*sc+.4,pal,{k:1.2,sharp:.5});px(fx,fy,'#fff4b8')}}})
+ }else if(k==='fern'){
+  for(let i=0;i<9;i++){const u=(i/8)*2-1,l=h*(1.15-Math.abs(u)*.15)*(.8+R[i]*.35),tx=X+u*l*1.05+sw,ty=Y-l*(1-u*u*.7),pt=stem(X,Y,tx,ty,-u*l*.28,1.4,g);
+   for(let j=2;j<18;j++){const f=j/18,[a,bb]=pt(f),[a2,b2]=pt(f+.03),an=Math.atan2(b2-bb,a2-a),ll=(1-f)*13*sc*m+2;for(const d of[-1,1])blade(a,bb,an+d*1.15,ll,ll*.24,g,{sharp:1})}
+   if(o<1&&Math.abs(u)<.6){for(let q=0;q<9;q+=.35)px(tx+Math.cos(q)*(5-q*.5)*(1-o),ty+Math.sin(q)*(5-q*.5)*(1-o),g[3])}}
+ }else if(k==='grass'){
+  for(let i=0;i<46;i++){const u=R[i]*2-1,l=h*(.45+R[i+46]*.55),tx=X+u*l*.7+sw*1.4,ty=Y-l*(1-u*u*.35),pt=stem(X+u*7,Y,tx,ty,-u*l*.2,i%3?1:2,i%2?g:LEAF[2]);
+   if(s>.62&&i%3===0){const n=Math.round(10*ramp(s,.62,.9));for(let j=0;j<n;j++){const[a,bb]=pt(1-j*.025),d=j%2?1:-1;blade(a,bb,-1.5708+d*(.45+.4*o)+u*.5,(4+3*o)*sc,1.2*sc,C.cream,{})}}}
+ }else if(k==='snowdrop'){
+  for(let i=0;i<10;i++){const u=R[i]*2-1;blade(X+u*9*sc,Y,-1.5708+u*.8,(18+R[i+20]*22)*sc*m,2.6*sc,g,{stripe:1,k:.6})}
+  for(let i=0;i<6;i++){const u=(i/5)*2-1,fh=.7+R[i+40]*.3,d=u<0?-1:1,tx=X+u*22*sc*m+sw,ty=Y-h*fh;stem(X+u*5,Y,tx,ty,u*3,1.5,g);if(s<.55)continue;
+   const hx=tx+d*7*sc,hy=ty+4*sc;stem(tx,ty,hx,hy,d*3,1,g);blade(tx,ty,d<0?-2.2:-.9,7*sc,1.6*sc,g,{});ball(hx,hy+1,2.4*sc,2*sc,g);
+   const op=clamp(o*1.4-i*.07),L=(7+6*ramp(s,.55,.8))*sc;if(op<=0)blade(hx,hy+1,1.5708,L,2.6*sc,C.white,{k:1.3,sharp:.5});else{for(const a of[-.75,.75])blade(hx,hy+2,1.5708+a*op,L*1.1,3.4*sc,C.white,{k:1.3,sharp:.5});blade(hx,hy+2,1.5708,L*.75,2.8*sc,C.white,{k:1.5,sharp:.45});px(hx-1,hy+L*.7,'#4f9a48');px(hx,hy+L*.7+1,'#4f9a48');px(hx+1,hy+L*.7,'#4f9a48')}}
+ }else if(k==='hellebore'){
+  for(let i=0;i<9;i++){const u=(i/8)*2-1,gr=ramp(s,.16+R[i]*.15,.62),tx=X+u*30*sc*gr,ty=Y-(8+R[i+20]*22)*sc*gr;stem(X,Y,tx,ty,u*4,1.5,g);for(let n=-2;n<=2;n++)blade(tx,ty,(u<0?3.14:0)+n*.55,(16-Math.abs(n)*2.5)*sc*gr,3.8*sc*gr,LEAF[(p.li+(i%3?0:1))%4],{vein:1,teeth:1,sharp:.95})}
+  [[0,1,1],[-.42,.74,.9],[.4,.8,.92],[.14,.52,.82],[-.18,.46,.75]].forEach(([dx,fh,fs],i)=>{const tx=X+dx*h*1.05+sw*fh,ty=Y-h*fh;stem(X+dx*8,Y,tx,ty,-dx*9,2*sc,g);if(s<.58)return;const oo=clamp(o*1.35-i*.1),R2=13*sc*fs;
+   if(oo<=0)return bud(tx,ty,R2*.5,c,g,ramp(b-i*.1,.35,1));radial(tx,ty,R2*(.5+.6*oo),5,c,{k:1.35,sharp:.45,vein:1},R[i]*6,R2*.58*(.5+.5*oo),.74,mix(1.1,.1,oo));disk(tx,ty-1,R2*.28,R2*.2,['#4f6a14','#9aae24','#d6dc4a','#fbf8a0'],'#fff6c8')})
+ }else if(k==='holly'){
+  stem(X,Y,X+p.lean,Y-h*.8,3,4*sc,['#23150e','#4a2e1d','#4a2e1d','#7a5436']);
+  for(let i=0;i<62;i++){const u=R[i]*2-1,v=R[(i*7+11)%130],gr=ramp(s,.18+v*.3,.55+v*.25);if(gr<=0)continue;const wd=h*.42*(1-v*.65),lx=X+u*wd+sw*v,ly=Y-h*(.1+v*.82);if(i%3===0)stem(X+p.lean*v,ly+8,lx,ly,0,1,['','#4a2e1d','#4a2e1d','#4a2e1d']);blade(lx,ly,(u<0?3.14:0)+(R[(i+50)%130]-.5)*2.2,14*sc*gr,5.4*sc*gr,GREEN[i%5?3:1],{vein:1,teeth:1,sharp:.6,k:.8})}
+  if(s>.62)for(let n=0;n<9;n++){const u=R[n+90]*2-1,v=R[n+100],bx=X+u*h*.36*(1-v*.6)+sw*v,by=Y-h*(.18+v*.68);for(let q=0;q<4;q++){const qx=bx+[0,5,2,-4][q]*sc,qy=by+[0,1,5,4][q]*sc;if(o<=0)ball(qx,qy,1.3*sc,1.3*sc,g);else{ball(qx,qy,(1.2+1.8*o)*sc,(1.2+1.8*o)*sc,C.red);px(qx-1,qy-1,'#ffe3dc')}}}
+ }else if(k==='pumpkin'){
+  for(let i=0;i<13;i++){const u=(i/12)*2-1,gr=ramp(s,.16+R[i]*.2,.65),tx=X+u*42*sc*gr,ty=Y-(8+R[i+20]*30)*sc*gr*(1-Math.abs(u)*.4);stem(X,Y,tx,ty,-u*8,1.6,g,1);for(let n=-2;n<=2;n++)blade(tx,ty,-1.5708+n*.85+u*.7,(13-Math.abs(n)*2)*sc*gr,6.5*sc*gr,LEAF[(p.li+(i%4?0:1))%4],{vein:1,teeth:1,k:1,sharp:.7,sq:.8})}
+  [[-17,1,1],[22,.68,.8]].forEach(([dx,fs,del],n)=>{if(s<.55)return;const cx=X+dx*sc,gr=ramp(s,.6+n*.08,.97),r=(3+15*gr)*sc*fs,cy=Y+5-r*.72;
+   if(gr<.12){radial(cx,Y-9,8*sc,5,C.yellow,{sharp:1},n,2.6*sc,.7,.7);return}const pal=gr<.35?g:c;oval(cx,Y+5,r*1.15,r*.2,'#20140e');
+   for(const[ox,w]of[[-.62,.52],[.62,.52],[-.32,.55],[.32,.55],[0,.52]])ball(cx+ox*r,cy,r*w,r*.74,pal);stem(cx,cy-r*.68,cx+5*sc,cy-r*1.12,-3,3.5*sc,['#2c2a10','#57611f','#7d8a30','#b4bd5c']);for(let a=0;a<11;a+=.3)px(cx+6*sc+a*sc+Math.cos(a)*3,cy-r*.9+Math.sin(a)*3,g[3])})
+ }else if(k==='lily'){
+  const pr=22*sc*ramp(s,.07,.55);if(s<.07){ball(X,Y+3,3,2.4,['#5c3b14','#a8742f','#d6a456','#f6d995']);return}
+  const pad=(px0,py0,r,cut)=>{if(r<2)return;oval(px0,py0+2,r+1,r*.38+1,'#10252c');for(let i=0;i<22;i++){const a=i/22*6.283;if(Math.abs(a-cut)<.35)continue;blade(px0,py0,Math.atan2(Math.sin(a)*.38,Math.cos(a)),r*Math.hypot(Math.cos(a),Math.sin(a)*.38),r*.17,LEAF[p.li],{k:1.8,sharp:.35})}for(let i=0;i<7;i++){const a=cut+.6+i*.75;for(let q=2;q<r*.8;q++)px(px0+Math.cos(a)*q,py0+Math.sin(a)*q*.38,LEAF[p.li][3])}};
+  pad(X-16*sc,Y+5,pr*.75,5.8);pad(X+13*sc,Y+1,pr,2.2);
+  if(s>.55){const o=ramp(s,.76,1)*(1-.8*night),fx=X+sw*.3,fy=Y-3;if(o<=0)bud(fx,fy,10*sc*(.4+.6*b),c,g,b);else{const R2=17*sc*(.55+.45*o);radial(fx,fy,R2,11,[c[0],c[0],c[1],c[2]],{sharp:1},.2,R2*.2,.45,mix(1.4,.15,o));radial(fx,fy-2,R2*.78,9,c,{sharp:1},.5,R2*.18,.45,mix(1.7,.55,o));radial(fx,fy-4,R2*.5,7,c,{sharp:1},.1,R2*.13,.4,mix(2,.95,o));if(o>.5)disk(fx,fy-5,3.5*sc,2.2*sc,C.yellow,'#c96a0a')}}
+ }
+}
+
+const AUT=[['#3a3012','#6b5a1c','#988428','#d3bd4e'],['#5a2408','#98440e','#cf6c18','#f5a63c'],['#4a140e','#862818','#b94326','#e8754a'],['#5c4208','#9a7410','#d0a41e','#f3d45a']];
+const FROST=[['#1d3434','#365a58','#5a827c','#b9d8d2'],['#263a38','#4a6660','#758f86','#d4e6df'],['#2e3a30','#535f4c','#7d8870','#cdd5bd'],['#14302a','#24493d','#3a6655','#8fb5a4']];
+const SEASONS=[
+{name:'Spring',leaf:[GREEN[0],GREEN[2],GREEN[1],GREEN[2]],wall:GREEN[0],dark:'#2a4a2c',soil:['#2b1c15','#3d291d','#5a3f2b'],back:['foxglove','lupine','iris','foxglove'],mid:['tulip','iris','daffodil','poppy'],front:['daffodil','tulip','daisy','fern','tulip'],blossom:1},
+{name:'Summer',leaf:GREEN,wall:GREEN[3],dark:'#1d3a30',soil:['#2b1c15','#432c1d','#654630'],back:['sunflower','foxglove','lupine','cosmos','grass'],mid:['rose','dahlia','hydrangea','cosmos','poppy'],front:['daisy','lavender','poppy','fern','rose']},
+{name:'Autumn',leaf:AUT,wall:AUT[1],dark:'#4a2a17',soil:['#2a1a12','#412a1a','#6e4822'],back:['sunflower','grass','cosmos','grass'],mid:['dahlia','rose','dahlia','grass','cosmos'],front:['pumpkin','daisy','pumpkin','fern','dahlia']},
+{name:'Winter',leaf:FROST,wall:FROST[1],dark:'#2b4246',soil:['#a9bccb','#d6e3ec','#ffffff'],back:['holly','grass','holly','grass'],mid:['hellebore','holly','hellebore','grass'],front:['snowdrop','hellebore','snowdrop','fern','snowdrop'],snow:1}];
+function makePlant(kind,sd,X,Y,sc,delay,color){const r=rng(sd),pick=a=>a[r()*a.length|0],R=Array.from({length:130},r),li=r()*4|0;
+ const pal=pick(COLORS[kind]);return{kind,seed:sd,x:X,y:Y,sc,delay,R,li,leaf:LEAF[li],color:color||pal,h:HEIGHT[kind]*sc*(.88+r()*.24),lean:(r()-.5)*10*sc,phase:r()*7,r:R}}
+const TINY=[['white','violet','yellow','pink','blue'],['yellow','white','pink','violet','red'],['orange','violet','yellow','red','plum'],['white','white','blush','violet','white']];
+function sprig(v,s,t){const m=ease(clamp((s-v.delay)/(.86-v.delay)));if(m<=0)return;const X=v.x,Y=v.y,g=LEAF[v.li],R=v.R,h=Math.max(3,v.h*m),sw=Math.sin(t*1.4+v.phase)*1.3*m;
+ if(v.type==='tuft'){for(let i=0;i<11;i++){const u=R[i]*2-1,l=h*(.5+R[i+11]*.6);stem(X+u*4,Y,X+u*l*.65+sw,Y-l*(1-u*u*.35),-u*l*.2,i%3?1:2,g)}}
+ else if(v.type==='clover'){for(let i=0;i<7;i++){const u=R[i]*2-1,cx=X+u*h*.55+sw*.5,cy=Y-2-R[i+7]*h*.55,sz=(2.2+R[i+14]*2.4)*m+.6;stem(X+u*2,Y,cx,cy,u*2,1,g);for(let q=0;q<3;q++)blade(cx,cy,q*2.094-1.57+u*.4,sz*1.35,sz*.8,LEAF[(v.li+(i%3?0:1))%4],{k:1.5,sharp:.45,notch:.2,sq:.72})}}
+ else if(v.type==='sprig'){for(let n=0;n<3;n++){const u=(n-1)*.55+(R[n]-.5)*.4,l=h*(1.05-Math.abs(u)*.4),pt=stem(X,Y,X+u*l+sw,Y-l,-u*5,1,g);for(let j=1;j<5;j++){const[a,b]=pt(j/5),ll=(2+5*(1-j/6))*m+1;for(const d of[-1,1])blade(a,b,-1.57+d*1.05+u,ll,ll*.42,g,{vein:ll>5})}const[a,b]=pt(1);blade(a,b,-1.57+u,4*m+1,1.8*m+.4,g,{})}}
+ else if(v.type==='rosette'){for(let i=0;i<8;i++){const a=3.34+i/7*2.75+(R[i]-.5)*.3;blade(X,Y,a,h*(.55+R[i+8]*.45),h*.17*(.7+R[i+16]*.6),LEAF[(v.li+(i%4?0:1))%4],{vein:1,sharp:.85,teeth:v.li%2})}}
+ else if(v.type==='bloom'){const c=C[TINY[season][v.tint]],o=ramp(s,.55+R[20]*.2,.85+R[20]*.12);for(let i=0;i<5;i++){const u=R[i]*2-1,tx=X+u*h*.6+sw,ty=Y-h*(.45+R[i+5]*.55);stem(X,Y,tx,ty,-u*3,1,g);blade(X,Y,-1.57+u*1.3,h*.5,1.8,g,{});if(s<.5)continue;if(o<=0)ball(tx,ty,1,1,[g[0],g[1],g[2],c[2]]);else{for(let q=0;q<5;q++)blade(tx,ty,q*1.2566+i,1.5+2.4*o,.8+.8*o,c,{k:1.3,sharp:.5,sq:.75});px(tx,ty,'#f4c430')}}}
+ else{const d=R[0]<.5?-1:1;let a=X,b=Y;for(let i=1;i<=22*m;i++){const nx=X+d*i*1.7,ny=Y-Math.sin(i/22*3.1)*h*.7-Math.sin(i*.8)*2;line(a,b,nx,ny,g[1]);if(i%3===0)blade(nx,ny,(i%6?-2.2:-.8),5*m+1,2.6*m+.5,g,{vein:1,k:.7});a=nx;b=ny}for(let q=0;q<7;q+=.3)px(a+d*(Math.sin(q)*(3.5-q*.4)),b-3+Math.cos(q)*(3.5-q*.4),g[2])}}
+function line(a,b,c,d,hex){const n=Math.ceil(Math.max(Math.abs(c-a),Math.abs(d-b)))||1;for(let i=0;i<=n;i++)px(a+(c-a)*i/n,b+(d-b)*i/n,hex)}
+function vegLife(v,s,t,d){fog=v.fog;fogRGB=airRGB;if(d<=0||v.R[21]>.55)return sprig(v,s,t);
+ const k=ease(clamp(d*1.15-v.R[22]*.15));const g=LEAF[v.li],dry=[['#4a3016','#7a5628','#a87c3e','#d0aa66'],['#3e2a18','#6a4a2a','#94703e','#bc9a62']][v.li%2];
+ const keep=LEAF;if(k>.35){LEAF=[dry,dry,dry,dry]}sprig({...v,h:v.h*(1-.5*k)},s,t*(1-k));LEAF=keep}
+
+const HARDY=['holly','fern','grass','lavender','hellebore','snowdrop'];
+const dies=p=>p.R[120]<(HARDY.includes(p.kind)?.12:.78);
+let scratch=null;
+function life(p,s,t,d){if(d<=0)return plant(p,s,t);const grow=Math.max(.14,ease(ramp(s,.14,.8)));
+ if(!scratch||scratch.length!==buf.length)scratch=new Uint32Array(buf.length);
+ const X=Math.round(p.x),Y=Math.round(p.y),x0=Math.max(0,X-110),x1=Math.min(BW,X+111),y0=Math.max(0,Y-185),y1=Math.min(BH,Y+14);
+ for(let j=y0;j<y1;j++)scratch.fill(0,j*BW+x0,j*BW+x1);
+ const real=buf;buf=scratch;plant(p,s,t*(1-d));buf=real;
+ const wilt=ease(ramp(d,0,.75)),fall=ease(ramp(d,.55,1)),squash=1-.18*wilt-.34*fall,dir=p.R[122]<.5?-1:1,h=Math.max(14,p.h*grow),bend=dir*h*(.12*wilt+.3*fall),
+  brown=ramp(d,.05,.7),holes=ramp(d,.4,1)*.3,memo=new Map(),W0=fogRGB;
+ const dry=v=>{let o=memo.get(v);if(o===undefined){const r=v&255,g=v>>8&255,b=v>>16&255,l=(r*.3+g*.59+b*.11)/255,R=40+l*175,G=24+l*135,B=14+l*80;o=(255<<24|mix(b,B,brown)<<16|mix(g,G,brown)<<8|mix(r,R,brown))>>>0;memo.set(v,o)}return o};
+ if(fall>0&&p.kind!=='lily'&&p.kind!=='pumpkin')for(const[f,off]of[[.82,0],[.55,-.35]]){let prev=[X,Y];for(let n=1;n<=14;n++){const k=n/14*f,q=[X+bend*k*k+off*n*1.5*p.sc,Y-h*k*squash];stem(prev[0],prev[1],q[0],q[1],0,(n<8?2.6:1.5)*p.sc,['#2c1a0e','#5a3a20','#6e4a2a','#9a7144']);prev=q}}
+ for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){const up=Y-j;let si=i,sj=j;
+  if(up>0){const side=Math.abs(i-X),sag=wilt*side*side/(h*2.6);let su=(up+sag*Math.min(1,up/20))/squash;const k=Math.min(1.3,su/h);si=Math.round(i-bend*k*k);sj=Math.round(Y-su)}
+  if(si<x0||si>=x1||sj<y0||sj>=y1)continue;const v=scratch[sj*BW+si];if(!v)continue;
+  if(sj<Y-5&&((((si>>1)*73856093)^((sj>>1)*19349663)^p.seed)>>>0)%1000<holes*1000)continue;
+  buf[j*BW+i]=dry(v)}
+ /* falling petals and leaves, then seeds on the soil */
+ const pet=s<.78?p.leaf:p.kind==='grass'?C.cream:p.kind==='fern'?p.leaf:C[p.color],dead=['#3a2414','#6b4524','#8f6334','#b98c52'];
+ for(let i=0;i<Math.round(34*grow);i++){const a=p.R[i],b=p.R[i+40],c=p.R[i+80],start=.08+a*.62;if(d<start)continue;const f=ramp(d,start,start+.2),
+   sx=X+(b*2-1)*h*.34,sy=Y-h*(.35+c*.6),ex=X+(b*2-1)*h*.42+dir*c*12,ey=Y+1+c*8,qx=mix(sx,ex,f)+Math.sin(f*9+i)*5*(1-f),qy=mix(sy,ey,f*f);
+  blade(qx,qy,f<1?f*8+i:(b-.5)*.9+(i%2?3.14:0),(3+c*3)*p.sc,(1.4+a)*p.sc,d>start+.34?dead:pet,{sharp:.6,sq:f<1?1:.6})}
+ for(let i=0;i<(s>.9?12:0);i++){if(d<.74+p.R[i+60]*.22)continue;const qx=X+(p.R[i+15]*2-1)*30*p.sc,qy=Y+2+p.R[i+100]*8;ball(qx,qy,1.6*p.sc,1.2*p.sc,['#5c3b14','#a8742f','#d6a456','#fbe7ae'])}}
+const KEYS=[[0,'#0b1030','#1f2a55',.47,.56,.86],[4.5,'#141a45','#3a3a6c',.50,.57,.84],[6,'#6f74b8','#ffb58f',.92,.76,.76],[8,'#8cc8ee','#fde8c8',1.04,.99,.92],[12,'#7cc4f0','#d8f1f4',1.04,1.04,1.02],[16,'#8dbfe6','#f4ead0',1.05,.99,.9],[18,'#7a62a8','#ff9a66',1.06,.74,.6],[19.5,'#2f2c62','#8a5a86',.62,.52,.74],[21,'#0b1030','#1f2a55',.47,.56,.86],[24,'#0b1030','#1f2a55',.47,.56,.86]];
+const KINDS=Object.keys(HEIGHT);
+let veg=[];
+function rgb(h){const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]}
+const nightOf=h=>h<5||h>20.5?1:h<7?(7-h)/2:h>18?(h-18)/2.5:0;
+function light(h){let i=0;while(h>=KEYS[i+1][0])i++;const A=KEYS[i],B=KEYS[i+1],f=(h-A[0])/(B[0]-A[0]),blend=(a,b)=>rgb(a).map((v,n)=>mix(v,rgb(b)[n],f));
+ let top=blend(A[1],B[1]),low=blend(A[2],B[2]);const mul=[3,4,5].map(n=>mix(A[n],B[n],f));
+ if(season===3){const g=h>7&&h<17?.45:.15;top=top.map((v,n)=>mix(v,[170,186,200][n],g));low=low.map((v,n)=>mix(v,[226,234,240][n],g))}
+ return{h,top,low,mul}}
+/* ================= surprise species ================= */
+function hex(h,s,l){h=((h%360)+360)%360;s=clamp(s/100);l=clamp(l/100);const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)}
+const tone=(h,s,l)=>[hex(h-10,s*.8,l*.38),hex(h-5,s,l*.74),hex(h,s,l),hex(h+14,s,Math.min(92,l+23))];
+/* the sixteen strains: bloom hue, accent hue, foliage hue, bloom saturation, bloom lightness.
+   10 families x 16 strains = 160 numbered plants, each always looking like itself */
+const STRAINS=[['Moon',228,46,204,50,70],['Glass',188,216,172,68,60],['Velvet',338,282,150,76,43],['Whisper',296,188,160,46,72],['Comet',214,32,224,82,52],['Honey',40,14,104,92,54],['Dream',266,172,232,66,60],['Tide',180,228,192,74,44],['Starling',250,46,270,52,46],['Opal',170,322,164,56,66],['Ember',10,44,342,86,53],['Mist',204,264,150,32,64],['Echo',92,300,170,54,52],['Sugar',336,196,152,84,72],['Prism',314,54,262,80,56],['Dusk',22,274,250,72,56]];
+const FORMS=['Lantern','Geode','Curl','Jelly','Coral','Halo','Plume','Parasol','Willow','Bubble'];
+const FIRST=STRAINS.map(s=>s[0]),TOTAL=FORMS.length*STRAINS.length;
+const spCache=new Map(),noCache=new Map();
+function speciesNo(no){let sp=noCache.get(no);if(sp)return sp;const form=(no-1)/16|0,i=(no-1)%16,[first,h,ah,fh,s,l]=STRAINS[i];
+ sp={no,form,c:tone(h,s,l),a:tone(ah,Math.min(90,s+6),62),fh,leafStyle:(form*3+i)%5,n:(no*37%100)/100,name:first+' '+FORMS[form],key:'sp'+no};C[sp.key]=sp.c;noCache.set(no,sp);return sp}
+function species(seed){let sp=spCache.get(seed);if(sp)return sp;const r=rng((seed^0x5f3759)|0),form=r()*FORMS.length|0;r();r();r();r();sp=speciesNo(form*16+(r()*16|0)+1);spCache.set(seed,sp);return sp}
+function foliage(sp){let h=sp.fh,s=46,l=40;if(season===0)l=45;if(season===2){h=mix(((sp.fh+180)%360)-180,28,.65);s=58;l=43}if(season===3){s=24;l=55}return tone(h,s,l)}
+HEIGHT.odd=80;COLORS.odd=['white'];NAMES.odd='Mystery plant';
+function oddMake(seed,X,Y,sc){const sp=species(seed),p=makePlant('odd',seed,X,Y,sc,0,sp.key);p.sp=sp;p.leaf=foliage(sp);return p}
+
+/* a faceted crystal */
+function shard(X,Y,ang,len,w,p){if(len<2)return;const ca=Math.cos(ang),sa=Math.sin(ang),r=len+w;
+ for(let j=-Math.ceil(r);j<=r;j++)for(let i=-Math.ceil(r);i<=r;i++){const u=(i*ca+j*sa)/len,v=-i*sa+j*ca;if(u<0||u>1)continue;const wd=u<.68?w*(.55+.66*u):w*(1-u)/.32;if(Math.abs(v)>wd+.35)continue;
+  let c=v<-wd*.28?p[3]:v<wd*.3?p[2]:p[1];if(Math.abs(v)>wd-.75||u>.97||u<.04)c=p[0];else if(Math.abs(v+wd*.28)<.55||Math.abs(u-.68-Math.abs(v)/(w*6))<.025)c='#ffffff';px(X+i,Y+j,c)}}
+function twinkle(X,Y,rad,n,t,p,R){for(let i=0;i<n;i++){const f=Math.sin(t*2.2+i*2.4);if(f<.35)continue;const a=R[i]*6.28,d=rad*(.75+R[i+7]*.55),x_=X+Math.cos(a)*d,y_=Y+Math.sin(a)*d*.8;px(x_,y_,p[2]);if(f>.8)for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]])px(x_+u,y_+v,p[2])}}
+function petalStar(X,Y,r,n,p,rot,sq){if(r<1.5)return;radial(X,Y,r,n,p,{k:1.25,sharp:.7},rot,r*(n>6?.22:.38),sq||.85,0);ball(X,Y,r*.2+.6,r*.17+.6,C.yellow)}
+function baseLeaves(p,s,m,sw){const{x:X,y:Y,sc,R,sp}=p,g=p.leaf,H=p.h;const st=sp.leafStyle;
+ for(let i=0;i<(st===1?9:11);i++){const side=i%2?1:-1,gr=ramp(s,.15+i*.02,.55+i*.02);if(gr<=0)continue;const spread=R[i+20],len=(14+H*.16+R[i+40]*12*sc)*gr,ang=-1.5708+side*(.35+spread*1.05),tx=X+Math.cos(ang)*len+sw*.3,ty=Y+Math.sin(ang)*len*.85;
+  if(st===0){const pt=stem(X,Y,tx,ty,-side*6,1.5,g),[a,b]=pt(1);blade((X+tx)/2,(Y+ty)/2,ang+side*.25,len*.7,len*.12,g,{stripe:1,k:.7});for(let q=0;q<4.6;q+=.25)px(a+side*(Math.sin(q)*(4-q*.7))*sc,b-2+Math.cos(q)*(4-q*.7)*sc,g[1])}
+  else if(st===1){stem(X,Y,tx,ty,side*3,1,g);const rr=(3+R[i]*4.5)*gr*Math.max(.75,sc);ball(tx,ty,rr,rr*.62,g);line(tx-rr*.6,ty,tx+rr*.6,ty,g[3]);px(tx-rr*.4,ty-rr*.3,'#ffffff')}
+  else if(st===2){stem(X,Y,tx,ty,side*3,1,g);const l=(5+R[i]*7)*gr*Math.max(.75,sc);for(const d of[-1,1])blade(tx,ty,ang+d*.55,l,l*.42,g,{vein:1,k:1.3,sharp:.55})}
+  else if(st===3){const pt=stem(X,Y,tx,ty,side*4,1,g);for(let q=-3;q<=3;q++)blade(tx,ty,ang+q*.34,len*.38,1.1,g,{sharp:1})}
+  else blade(X+side*i*.5,Y,ang,len*1.15,len*.2,g,{vein:1,teeth:1,sharp:.9})}}
+function branch(X,Y,ang,len,w,depth,p,tips,i,sw){const tx=X+Math.cos(ang)*len+sw*.25*(5-depth),ty=Y+Math.sin(ang)*len;stem(X,Y,tx,ty,Math.sin(i*7)*len*.14,w,p);if(depth<=0){tips.push([tx,ty,i]);return}
+ for(const d of[-1,1])branch(tx,ty,mix(ang,-1.5708,.18)+d*(.38+((i*13+depth*5+d)%5+5)%5*.07),len*.76,Math.max(1,w*.66),depth-1,p,tips,i*2+(d>0?1:0),sw)}
+
+function odd(p,s,t){const{x:X,y:Y,sc,R,sp}=p,g=p.leaf,c=sp.c,a=sp.a;if(s<.07){seed(X,Y,s,Math.max(.8,sc));if(s>.03){px(X,Y-2,a[2]);px(X+1,Y-1,c[2])}return}if(s<.2)return sprout(X,Y,s,Math.max(.8,sc),g);
+ const m=ease(ramp(s,.14,.8)),b=ramp(s,.58,.76),o=ease(ramp(s,.76,1)),sw=Math.sin(t*1.1+p.phase)*2.4*m*sc,H=p.h,h=Math.max(14*sc,H*m),show=s>=.58,grow=.28*b+.72*o,k=Math.max(.55,sc),f=sp.form;
+ const bark=tone(sp.fh+150,26,34);
+ baseLeaves(p,s,m,sw);
+ if(f===0){/* lanterns */
+  [[-1,.86,.40],[1,1,.36],[-1,.58,.52],[1,.64,.5]].forEach(([d,fh,fw],i)=>{const peak=Y-h*fh,mx=X+d*h*fw*.45,ex=X+d*h*fw+sw,ey=peak+h*.16;stem(X+d*i,Y,mx,peak,-d*h*.1,2.4*sc,g);const pt=stem(mx,peak,ex,ey,d*h*.14,1.4,g);
+   for(let q=1;q<4;q++){const[u,v]=pt(q/4.5);blade(u,v,-1.57+d*(q*.3),7*k*m,2.2*k,g,{})}
+   if(!show)return;const rr=(4+9*grow)*k*(i<2?1:.82),cy=ey+rr+3,pal=i%3===2?a:c;line(ex,ey,ex,cy-rr,bark[1]);ball(ex,cy,rr*.82,rr,pal);for(const q of[-.5,0,.5]){for(let n=-1;n<=1;n+=.08)px(ex+q*rr*1.35*Math.sqrt(Math.max(0,1-n*n))*.9,cy+n*rr*.96,q<0?pal[3]:pal[1])}
+   if(o>.4){ball(ex,cy+1,rr*.24,rr*.34,['#d08a10','#f9c425','#ffe373','#fffbe0'])}rect(ex-2,cy-rr-1,5,2,bark[0]);rect(ex-1,cy+rr,3,2,bark[0]);for(let n=0;n<7*o;n++)px(ex+Math.sin(t*2+n*.7+i)*n*.18,cy+rr+2+n,a[1]);if(o>.7){ball(ex+Math.sin(t*2+4.9+i)*1.2,cy+rr+10,1.4,1.8,a);twinkle(ex,cy,rr*1.6,5,t+i,a,R)}})}
+ else if(f===1){/* crystal clusters */
+  [[0,1,1],[-.42,.6,.78],[.44,.68,.82],[-.2,.36,.56],[.24,.34,.5]].forEach(([dx,fh,fs],i)=>{const tx=X+dx*h+sw*fh,ty=Y-h*fh*.82,pt=stem(X+dx*8,Y,tx,ty,-dx*13+(R[i]-.5)*7,(i?2:3.4)*sc,g);
+   for(const q of[.4,.68]){const[u,v]=pt(q);blade(u,v,(i%2?-.5:3.64)+(q-.5),10*k*m,2.6*k,g,{vein:1})}
+   if(!show){ball(tx,ty,2*k,2.4*k,g);return}const L=24*k*fs*(.3+.7*grow),n=i?3:5;for(let q=0;q<n;q++){const e=q-(n-1)/2;shard(tx+e*2.2*k,ty+3,-1.5708+e*(.34+.2*o),L*(1-Math.abs(e)*.17),L*.2,(q+i)%2?a:c)}
+   shard(tx,ty+4,-1.5708+(R[i]-.5)*.2,L*.72,L*.24,c);for(let q=-3;q<=3;q++)blade(tx,ty+4,1.5708+q*.62,6*k*fs,2*k,g,{});if(o>.6)twinkle(tx,ty-L*.45,L*.8,6,t+i*2,c,R)})}
+ else if(f===2){/* spiral curls */
+  [[0,1,1,1],[-.42,.58,.68,-1],[.44,.5,.6,1]].forEach(([dx,fh,fs,d],i)=>{const rad=h*.27*fs,cx=X+dx*h+sw*fh,cy=Y-h*fh+rad;const sx=cx-d*rad,sy=cy;stem(X+dx*9,Y,sx,sy,-d*h*.12,3.6*sc*fs+.4,g,1);
+   const turns=1.15+.75*(1-ramp(s,.5,.95))*.6,pts=[];let prev=[sx,sy];const N=44;for(let n=1;n<=N;n++){const q=n/N,ang=(d>0?Math.PI:0)+d*q*turns*6.283,rr=rad*(1-q*.8),pnt=[cx+Math.cos(ang)*rr,cy+Math.sin(ang)*rr];stem(prev[0],prev[1],pnt[0],pnt[1],0,Math.max(1,3.2*sc*fs*(1-q)),g);pts.push([pnt[0],pnt[1],ang,q]);prev=pnt}
+   pts.forEach(([u,v,ang,q],n)=>{if(n%5!==2||q>.86)return;const ou=u+Math.cos(ang)*3,ov=v+Math.sin(ang)*3;if(!show){blade(u,v,ang,6*k*(1-q)*m+1,1.8*k,g,{});return}petalStar(ou+Math.cos(ang)*2,ov+Math.sin(ang)*2,(3+6.5*grow)*k*(1-q*.5),n%10===2?5:6,n%10===2?c:a,n+t*.12,.9)});
+   if(show){ball(prev[0],prev[1],(1.5+3.5*grow)*k,(1.5+3.5*grow)*k,c);px(prev[0]-1,prev[1]-1,'#ffffff')}});if(o>.6)twinkle(X,Y-h*.65,h*.5,9,t,c,R)}
+ else if(f===3){/* jellyfish blooms */
+  [[0,1,1],[-.44,.68,.74],[.42,.76,.8],[.1,.46,.56]].forEach(([dx,fh,fs],i)=>{const bob=Math.sin(t*1.7+i*2)*1.5*m,tx=X+dx*h+sw*fh,ty=Y-h*fh*.9+bob,pt=stem(X+dx*7,Y,tx,ty,(i%2?1:-1)*h*.12,2*sc,g);
+   const[u,v]=pt(.5);blade(u,v,i%2?-.7:3.84,11*k*m,3*k,g,{vein:1});if(!show){ball(tx,ty,2.4*k,2.8*k,g);return}const pal=i%2?a:c,rx=(4+13*grow)*k*fs,ry=rx*(.95-.2*o),len=rx*1.7*o;
+   for(let q=0;q<6;q++){const ox=(q/5-.5)*rx*1.6;for(let n=0;n<len*(1-Math.abs(q-2.5)*.1);n++){const w=Math.sin(n*.34-t*2.4+q*1.7)*(1+n*.07);px(tx+ox+w,ty+n,q%2?pal[2]:pal[1]);if(q%2===0&&n<len*.6)px(tx+ox+w+1,ty+n,pal[3])}}
+   for(let y_=-Math.ceil(ry);y_<=0;y_++){const wd=Math.round(rx*Math.sqrt(Math.max(0,1-(y_/(ry+.4))**2)));for(let x_=-wd;x_<=wd;x_++){const edge=Math.abs(x_)>=wd||y_<=-ry+.6,l=-x_/rx*.55-y_/ry*.8;px(tx+x_,ty+y_,edge?pal[0]:l>.72?pal[3]:l>.18?pal[2]:pal[1])}}
+   for(let x_=-rx;x_<=rx;x_+=1){const sc_=Math.abs(Math.sin((x_+rx)/rx*Math.PI*2.5))*2.4*k;for(let q=0;q<=sc_;q++)px(tx+x_,ty+1+q,q>=sc_-1?pal[0]:pal[3])}
+   for(let q=0;q<6;q++){const ex=(R[q+i*6]-.5)*rx*1.3,ey=-ry*(.18+R[q+40]*.55);ball(tx+ex,ty+ey,1.2*k,1*k,['#ffffff','#ffffff',pal[3],'#ffffff'])}})}
+ else if(f===4){/* coral blossom tree */
+  const tips=[],depth=s<.3?1:s<.45?2:s<.62?3:4;branch(X,Y,-1.5708+(sp.n-.5)*.2,h*.29,6.2*sc*m+1,depth,bark,tips,1,sw);
+  tips.forEach(([u,v,i],n)=>{if(!show){for(const d of[-1,1])blade(u,v,-1.5708+d*.9,6*k*m,2.4*k,g,{vein:1});return}const pal=n%3===1?a:c;blade(u,v,(n%2?-.2:3.34),6*k,2.4*k,g,{});const rr=(1.8+4.6*grow)*k*(.75+R[n%100]*.5);
+   if(n%4===0)petalStar(u,v,rr*1.55,5,pal,n,.9);else{ball(u,v,rr,rr*.88,pal);for(let q=0;q<3;q++)ball(u+Math.cos(q*2.1+n)*rr,v+Math.sin(q*2.1+n)*rr*.8,rr*.52,rr*.48,pal);px(u-rr*.35,v-rr*.4,'#ffffff')}})
+  if(o>.5)for(let n=0;n<7;n++){const q=(t*.12+R[n+70])%1;blade(X+(R[n]-.5)*h*.9+Math.sin(t+n)*4,Y-h*(.9-q*.85),t+n,3.4*k,1.8*k,c,{sharp:.6})}}
+ else if(f===5){/* halo flower */
+  const tx=X+p.lean*m+sw,ty=Y-h*.78,pt=stem(X,Y,tx,ty,(sp.n-.5)*h*.3,4*sc,g,1);for(const[q,d]of[[.28,-1],[.45,1],[.62,-1]]){const[u,v]=pt(q),l=17*k*ramp(m,q*.5,q+.35);blade(u,v,d>0?-.5:3.64,l,l*.27,g,{vein:1,teeth:sp.leafStyle===4})}
+  if(!show){bud(tx,ty,5*k*m+1,c,g,0)}else{const R2=(7+19*grow)*k,rot=sp.n*6+t*.07,n=7+(sp.n*7|0);
+   if(o<=0)bud(tx,ty,R2*.55,c,g,b);else{radial(tx,ty,R2,n,[c[0],c[0],c[1],c[2]],{sharp:1},rot,R2*.19,.92,0);radial(tx,ty,R2*.77,n,c,{k:1.25,sharp:.7,stripe:1},rot+3.14159/n,R2*.19,.92,0);radial(tx,ty,R2*.52,n,a,{sharp:.95},rot,R2*.13,.92,0);radial(tx,ty,R2*.3,n,[c[0],c[1],c[3],'#ffffff'],{},rot+.3,R2*.08,.92,0);disk(tx,ty,R2*.17,R2*.16,C.yellow,'#fff6b0')
+    if(o>.35){const q=ramp(o,.35,1),or=R2*1.32;for(let n_=0;n_<26;n_++){const an=n_/26*6.283-t*.35,u=tx+Math.cos(an)*or,v=ty+Math.sin(an)*or*.36+Math.cos(an)*or*.2;if(n_>26*q)continue;if(n_%4===0)ball(u,v,2*k,2*k,a);else px(u,v,a[1])}twinkle(tx,ty,R2*1.4,8,t,c,R)}}}}
+ else if(f===6){/* peacock plumes */
+  [[0,1,1],[-.46,.8,.9],[.46,.84,.9],[-.64,.46,.7],[.62,.5,.7]].map((v,i)=>[...v,i]).reverse().forEach(([dx,fh,fs,i])=>{const tx=X+dx*h*.78+sw*fh*1.4,ty=Y-h*fh*.8,pt=stem(X+dx*5,Y,tx,ty,-dx*h*.2,2*sc,g),[u,v]=pt(.92),ang=Math.atan2(ty-v,tx-u);
+   for(let n=2;n<13;n++){const q=n/15,[x1,y1]=pt(q);for(const d of[-1,1])blade(x1,y1,ang+d*(1.05-q*.4),(3+4*q)*k*m,1,g,{})}
+   const L=(7+21*(show?grow:0))*k*fs+3*m;if(!show){blade(tx,ty,ang,L,L*.3,g,{vein:1});return}const ex=tx+Math.cos(ang)*L*.62,ey=ty+Math.sin(ang)*L*.62;
+   for(let n=0;n<=18;n++){const q=n/18,bx=tx+Math.cos(ang)*L*q,by=ty+Math.sin(ang)*L*q;for(const d of[-1,1])blade(bx,by,ang+d*(1.15-q*.75),L*.34*(1-q*.35)+1,.9,n%3?c:[c[0],c[0],c[1],c[2]],{sharp:1})}
+   blade(tx,ty,ang,L*1.08,L*.3,[c[0],c[1],c[2],c[3]],{k:1.35,sharp:.55,stripe:1});ball(ex,ey,L*.24,L*.24,a);ball(ex,ey,L*.16,L*.16,['#0d1230','#18245c','#2a3f96','#6f8ce0']);if(o>.5){ball(ex,ey+L*.03,L*.075,L*.075,C.yellow);px(ex-L*.07,ey-L*.08,'#ffffff')}});if(o>.7)twinkle(X,Y-h*.7,h*.52,8,t,a,R)}
+ else if(f===7){/* parasols */
+  [[0,1,1],[-.42,.66,.76],[.44,.54,.7],[.2,.3,.46]].forEach(([dx,fh,fs],i)=>{const tx=X+dx*h+sw*fh,ty=Y-h*fh*.84,pt=stem(X+dx*7,Y,tx,ty,-dx*10+(R[i]-.5)*10,2.8*sc*fs+.4,g,1);
+   const[u,v]=pt(.55);blade(u,v,i%2?-.45:3.59,12*k*m,3.2*k,g,{vein:1});if(!show){bud(tx,ty+2,3.5*k*m+1,g,g,0);return}const rx=(4+17*grow)*k*fs,ry=rx*(.95-.5*o),pal=i%2?a:c,alt=i%2?c:a;
+   for(let y_=-Math.ceil(ry);y_<=2;y_++)for(let x_=-Math.ceil(rx);x_<=rx;x_++){const q=y_/ry,wd=y_<=0?rx*Math.sqrt(Math.max(0,1-q*q)):rx;if(Math.abs(x_)>wd+.3)continue;if(y_>0&&y_>2.4*Math.abs(Math.sin(x_/rx*9.42)))continue;
+    const an=Math.atan2(x_/rx,-(q-.25)),stripe=((Math.floor((an+3.2)*2.6))%2+2)%2,P=stripe?alt:pal,edge=Math.abs(x_)>wd-.8||y_<=-ry+.5||y_>0;px(tx+x_,ty+y_,edge?P[0]:x_<-wd*.35?P[3]:x_>wd*.4?P[1]:P[2])}
+   ball(tx,ty-ry-1,1.8*k,2*k,C.yellow);if(o>.2)for(let q=-3;q<=3;q++){const ex=tx+q*rx/3.1,len=(3+R[i*7+q+3]*8)*o*k,w=Math.sin(t*2+q+i)*1.2;line(ex,ty+2,ex+w,ty+2+len,bark[2]);ball(ex+w,ty+3+len,1.5*k,1.8*k,q%2?pal:alt)}})}
+ else if(f===8){/* bead willow */
+  const tx=X+sw*.4,ty=Y-h*.86;stem(X,Y,tx,ty,(sp.n<.5?-1:1)*h*.2,6*sc*m+1,bark,0);const n=9;
+  for(let i=0;i<n;i++){const u=(i/(n-1))*2-1,ex=tx+u*h*.52+sw,ey=ty-h*.12*(1-u*u)+Math.abs(u)*h*.1;const pt=stem(tx,ty,ex,ey,0,Math.max(1,2.2*sc*(1-Math.abs(u)*.4)),bark);const[mx,my]=pt(.6);
+   for(const[x0,y0,j]of[[ex,ey,i],[mx,my-1,i+n]]){const len=h*(.2+R[j]*.38)*ramp(s,.28,.82);let q=0;for(let d=0;d<len;d+=1){const wx=x0+Math.sin(t*1.5+j+d*.07)*d*.07;q=wx;px(wx,y0+d,g[1]);if(d%5===2){if(!show||d<len*(1-o)*.7)blade(wx,y0+d,d%10===2?.5:2.64,5*k,1.8*k,g,{});else{const pal=((d/5|0)+j)%3===0?a:c,rr=(1+2*grow)*k*(.7+.45*d/len);ball(wx,y0+d,rr,rr*1.15,pal)}}}
+    if(show&&o>.3)petalStar(x0+Math.sin(t*1.5+j+len*.07)*len*.07,y0+len,4.6*k*o,5,j%2?a:c,j,.9)}}
+  ball(tx,ty-2,4*k*m,3*k*m,g);if(show)petalStar(tx,ty-4,(3+7*grow)*k,8,c,sp.n*6,.8);if(o>.7)twinkle(tx,ty+h*.2,h*.55,8,t,c,R)}
+ else{/* bubble blooms */
+  [[0,1,1],[-.4,.72,.78],[.42,.8,.8],[-.18,.46,.6],[.24,.4,.54]].forEach(([dx,fh,fs],i)=>{const tx=X+dx*h+sw*fh,ty=Y-h*fh*.82+Math.sin(t*1.6+i*1.8)*1.2*m,pt=stem(X+dx*6,Y,tx,ty,Math.sin(i*2.4)*h*.16,1.7*sc+.3,g);
+   const[u,v]=pt(.6);for(const d of[-1,1])blade(u,v,-1.5708+d*1.15,8*k*m,2.8*k,g,{vein:1,k:1.2});if(!show){ball(tx,ty,2*k,2*k,g);return}const rr=(3+11*grow)*k*fs,pal=i%2?a:c,cy=ty-rr*.7;
+   for(let y_=-Math.ceil(rr);y_<=rr;y_++)for(let x_=-Math.ceil(rr);x_<=rr;x_++){const d=Math.hypot(x_,y_)/(rr+.4);if(d>1)continue;const l=(-x_*.5-y_*.8)/rr;if(d>.9)px(tx+x_,cy+y_,l>.45?pal[2]:pal[0]);else if(d>.74)px(tx+x_,cy+y_,l>.2?pal[3]:pal[2]);else if(d>.52&&(x_+y_&1))px(tx+x_,cy+y_,pal[3])}
+   petalStar(tx,cy+rr*.12,rr*.56*(.4+.6*o),i%2?6:5,i%2?c:a,i+t*.25,.92);rect(tx-rr*.5,cy-rr*.52,2,2,'#ffffff');px(tx-rr*.5+3,cy-rr*.6,'#ffffff');for(let q=-2;q<=2;q++)blade(tx,ty-rr*.7+rr,-1.5708+q*.6,4*k,1.6*k,g,{});
+   if(o>.6){const q=(t*.2+R[i+90])%1;if(q<.85){const bx=tx+Math.sin(t*2+i)*4,by=cy-rr-q*18;for(let n=0;n<6.28;n+=.8)px(bx+Math.cos(n)*2,by+Math.sin(n)*2,pal[1])}}})}
+}
+
+/* ================= app ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SLOTS=[['morning','Morning','08:00'],['afternoon','Afternoon','14:00'],['evening','Evening','18:30'],['night','Night','21:30'],['any','Anytime','12:00']];
+const TIERS=[{max:10,name:'Little'},{max:30,name:'Medium'},{max:90,name:'Large'},{max:999,name:'Grand'}];
+const tier=d=>TIERS.find(t=>d<=t.max);
+const heightFor=d=>Math.min(112,24+15*Math.log2(Math.max(3,d)/3));
+
+
+/* ---------- saved state ---------- */
+const fresh=()=>({v:1,updated:0,points:3,strikes:0,banned:false,habits:[],log:[],lastDay:0,intro:false,set:{south:false,white:true,look:2,rollover:3,buzz:true,tags:true}});
+const KEY='habit-garden-v1';
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let S=fresh(),demo=false,demoOffset=0,demoStart=0,demoAuto=true,demoHist={},demoKept=null,saveOK=true;
+const valid=o=>o&&o.v===1&&Array.isArray(o.habits);
+function clean(o){const f=fresh(),s={...f,...o,set:{...f.set,...(o.set||{})}};if(!o.set||o.set.look!==2){s.set.white=true;s.set.look=2}s.habits=s.habits.filter(h=>h&&Array.isArray(h.checks)).map(h=>({...h,kind:'odd',color:species(h.seed|0).key,id:String(h.id).replace(/[^\w]/g,''),name:String(h.name).slice(0,60),days:Math.max(3,Math.min(365,h.days|0)),checks:[...new Set(h.checks.map(Number))].sort((a,b)=>a-b),x:Number.isFinite(+h.x)?+h.x:12+(+h.u||0)*176,y:Number.isFinite(+h.y)?+h.y:12+(+h.v||0)*160,seed:h.seed|0,start:+h.start}));s.points=s.points|0;s.strikes=s.strikes|0;s.log=(s.log||[]).slice(-80);return s}
+function save(){if(demo){const n=demoDay();for(const k in demoHist)if(+k>n)delete demoHist[k];demoHist[n]=JSON.stringify(S);storeDemo();return}S.updated=Date.now();persist()}
+
+/* ---------- days ---------- */
+function realToday(){const n=new Date(Date.now()-S.set.rollover*36e5);return Math.round(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5)}
+function today(){const t=realToday()+(demo?demoOffset:0);return demo?t:Math.max(t,S.lastDay)}
+const dt=n=>new Date(n*864e5);
+const fmt=(n,long)=>{const d=dt(n);return d.getUTCDate()+' '+(long?MONTHS[d.getUTCMonth()]:MONTHS[d.getUTCMonth()].slice(0,3))};
+let demoSeason=-1,playing=0;
+function seasonNow(){if(demo&&demoSeason>=0)return demoSeason;let m=dt(today()).getUTCMonth();if(S.set.south)m=(m+6)%12;return m>=2&&m<=4?0:m>=5&&m<=7?1:m>=8&&m<=10?2:3}
+function hourNow(){const n=new Date();return n.getHours()+n.getMinutes()/60}
+
+/* ---------- the rules ---------- */
+const label=h=>h.state==='grown'?species(h.seed).name:'Mystery plant';
+const base=h=>h.checks.length?h.checks[h.checks.length-1]:h.start;
+const missed=h=>Math.max(0,today()-base(h)-1);
+const doneToday=h=>h.checks.includes(today());
+const due=()=>S.habits.filter(h=>h.state==='growing'&&!doneToday(h));
+function streak(h){let n=0,d=doneToday(h)?today():today()-1;while(h.checks.includes(d)){n++;d--}return n}
+function best(h){let b=0,n=0,p=-9;for(const c of h.checks){n=c===p+1?n+1:1;p=c;b=Math.max(b,n)}return b}
+function addLog(day,text){S.log.push({day,text});S.log=S.log.slice(-80)}
+let quiet=false;
+/* two missed days in a row kills a plant and costs one point; zero points bans */
+function settle(){if(S.banned)return[];const t=today(),dying=S.habits.filter(h=>h.state==='growing'&&t-base(h)-1>=2).sort((a,b)=>base(a)-base(b)),died=[];
+ for(const h of dying){h.state='dead';h.end=base(h)+2;S.points--;S.strikes++;addLog(h.end,'“'+h.name+'” died. -1 point');died.push(h);if(S.points<=0){S.points=0;S.banned=true;addLog(h.end,'Banned from Habit Garden');break}}
+ const moved=!demo&&t>S.lastDay;if(moved)S.lastDay=t;
+ if(died.length){if(!quiet)save()}else if(moved)persist();return died}
+let punched=null,cardMonth={};
+/* any day from planting up to today can be punched, in any order; the hole lands where you tap */
+function punch(id,day,pos){const h=S.habits.find(h=>h.id===id);if(S.banned||!h)return;settle();if(S.banned||h.state==='dead')return refresh();if(h.state!=='growing'||day<h.start||day>today()||h.checks.includes(day))return;
+ const from=growth(h),late=day<today();h.checks.push(day);h.checks.sort((a,b)=>a-b);h.at={...h.at,[day]:pos||[0,0]};h.last=day;
+ let msg=late?'Punched '+fmt(day)+'.':'Punched. Your plant grew a little.';
+ if(h.checks.length>=h.days){h.state='grown';h.end=today();S.points++;addLog(today(),'“'+h.name+'” fully bloomed. +1 point');msg='Full bloom! You earned +1 point.'}
+ punched={id,day};clearTimeout(punch.t);punch.t=setTimeout(()=>punched=null,900);
+ save();anim[id]={from,t0:performance.now()};celebrate(h);buzz(h.state==='grown'?[45,40,70,60,120]:[45,35,70]);clack();refresh();if(h.state!=='grown')toast(msg);
+ if(h.state==='grown')setTimeout(()=>{if(S.habits.includes(h)&&h.state==='grown')reveal(h)},1100)}
+function reveal(h){const times=caught().get(species(h.seed).no)?.length||1;$('toast').classList.remove('show');openSheet(`<p class="muted" style="text-align:center">“${esc(h.name)}” has bloomed into</p><h2 style="text-align:center;font-size:36px">${species(h.seed).name}</h2><canvas class="big" id="rv"></canvas><p class="muted" style="text-align:center;margin-bottom:12px">${num(species(h.seed).no)} · ${times>1?'you have grown this one '+times+' times':'new in your collection'} · +1 point</p><button class="primary wide" data-act="close">Keep it in my garden</button>`);sheetLive=t=>portrait($('rv'),{seed:h.seed,days:60},1,0,t);sheetLive(0)}
+let audio=null;
+function clack(){if(!S.set.buzz)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume();const n=audio.sampleRate*.09|0,bf=audio.createBuffer(1,n,audio.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++){const t=i/audio.sampleRate;d[i]=(Math.random()*2-1)*Math.exp(-t*140)*.5+Math.sin(t*6.283*115)*Math.exp(-t*55)*.55+(t>.045?(Math.random()*2-1)*Math.exp(-(t-.045)*220)*.28:0)}const s=audio.createBufferSource();s.buffer=bf;s.connect(audio.destination);s.start()}catch(e){}}
+function unpunch(id,day){const h=S.habits.find(h=>h.id===id);if(S.banned||!h||h.state==='dead'||!h.checks.includes(day))return;
+ const left=h.checks.filter(d=>d!==day),from=left.length?left[left.length-1]:h.start;
+ if(today()-from-1>=2)return toast('Removing that would leave two missed days and kill the plant.');
+ if(h.state==='grown'){h.state='growing';delete h.end;S.points--;S.log=S.log.filter(l=>!l.text.startsWith('“'+h.name+'” fully'))}
+ h.checks=left;if(h.at)delete h.at[day];save();refresh();toast('Punch on '+fmt(day)+' removed.')}
+/* a finished card is closed, except to take back the punch that finished it, on the same day */
+const removable=(h,day)=>h.state==='growing'||(h.state==='grown'&&h.end===today()&&h.last===day);
+let armed=null;
+function tapDate(el,e){const h=S.habits.find(h=>h.id===el.dataset.id),day=+el.dataset.date;if(!h||S.banned)return;
+ if(h.checks.includes(day)){if(!removable(h,day))return toast(h.state==='dead'?'This plant has died.':'This card is complete.');
+  if(armed&&armed.key===h.id+day&&Date.now()-armed.t<3000){armed=null;return unpunch(h.id,day)}armed={key:h.id+day,t:Date.now()};return toast('Tap the hole again to remove it.')}
+ if(h.state==='dead')return toast('This plant has died.');if(h.state==='grown')return toast('This card is complete.');
+ if(day>today())return toast('That day hasn’t happened yet.');if(day<h.start)return toast('This habit was planted on '+fmt(h.start)+'.');
+ let pos=[0,0];if(e.detail){const b=el.getBoundingClientRect(),lim=v=>Math.round(Math.max(-7,Math.min(7,v)));pos=[lim(e.clientX-b.left-b.width/2),lim(e.clientY-b.top-b.height/2)]}punch(h.id,day,pos)}
+const freeRemove=h=>h.state==='dead'||(h.state==='growing'&&!h.checks.length&&h.start===today());
+function uproot(id){const h=S.habits.find(h=>h.id===id);if(!h||h.state==='grown'||S.banned)return;
+ if(!freeRemove(h)){S.points--;S.strikes++;addLog(today(),'Gave up “'+h.name+'”. -1 point');if(S.points<=0){S.points=0;S.banned=true;addLog(today(),'Banned from Habit Garden')}}
+ S.habits=S.habits.filter(x=>x!==h);save();closeSheet();refresh()}
+const growth=h=>{const q=h.checks.length/h.days;return q<=0?.045:q>=1?1:.11+.8*q};
+const wilting=h=>h.state==='dead'?.78:h.state==='growing'&&missed(h)>=1?.3:0;
+const stageName=h=>{if(h.state==='dead')return'Dead';if(h.state==='grown')return'Full bloom';const s=growth(h);return s<.07?'Seed':s<.2?'Sprout':s<.38?'Seedling':s<.62?'Leafing':'Budding'};
+
+/* ---------- scene ---------- */
+const cv=$('cv'),x=cv.getContext('2d');
+let W=200,H=340,GY=150,plants={},bg=null,bgKey='',bits=[],anim={},ghost=null,view='garden',camX=0,camY=-150,Z=1,links=[];
+const imgs={};
+function setBuf(w,h){const k=w+'x'+h;if(!imgs[k])imgs[k]=x.createImageData(w,h);img=imgs[k];BW=w;BH=h;buf=new Uint32Array(img.data.buffer)}
+function setSeason(){season=seasonNow();theme={...SEASONS[season],water:false};LEAF=theme.leaf}
+const seeded=rng(77),dots=Array.from({length:1600},()=>[seeded(),seeded(),seeded()]);deco=dots;
+/* ---------- camera: the garden grows with its plants, and stops just past the last one ---------- */
+let aspect=1.65;
+const tall=h=>heightFor(h.days)*1.1;
+const homeH=()=>Math.max(200,Math.min(420,Math.round(200*aspect)));
+function bounds(){const hs=S.habits;if(!hs.length){const h1=homeH();return[0,200,-Math.round(h1*.45),h1-Math.round(h1*.45)]}
+ let L=1e9,R=-1e9,T=1e9,B=-1e9;for(const h of hs){const side=Math.max(48,tall(h)*.62);L=Math.min(L,h.x-side-14);R=Math.max(R,h.x+side+14);T=Math.min(T,h.y-tall(h)-44);B=Math.max(B,h.y+48)}return[L,R,T,B]}
+const between=(v,a,b)=>Math.max(Math.min(a,b),Math.min(Math.max(a,b),v));
+function fitZ(){const[L,R,T,B]=bounds();return Math.min(200/(R-L),200*aspect/(B-T))}
+const minZ=()=>Math.max(.34,Math.min(1,fitZ()));
+function layout(){const b=$('v-garden').getBoundingClientRect();if(!b.width)return;aspect=Math.max(.75,Math.min(2.1,b.height/b.width));Z=Math.max(minZ(),Math.min(1.6,Z));W=Math.round((b.width/b.height>1?200*b.width/b.height/1.65:200)/Z);H=Math.round(W*b.height/b.width);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;bgKey=''}}
+function clampCam(){const[L,R,T,B]=bounds();camX=between(camX,L,R-W);camY=between(camY,T,B-H)}
+const horizon=()=>Math.round(Math.min(0,...S.habits.map(h=>h.y-34)));
+function centre(){const[L,R,T,B]=bounds();if(!S.habits.length){camX=100-W/2;camY=T}else{camX=(L+R-W)/2;camY=(T+B-H)/2}clampCam()}
+function home(){Z=1;layout();const h1=homeH();camX=100-W/2;camY=-Math.round(h1*.45);clampCam()}
+function seeAll(){if(Z>minZ()+.02){Z=minZ();layout();centre()}else{const c=[camX+W/2,camY+H/2];Z=Math.max(1,minZ());layout();camX=c[0]-W/2;camY=c[1]-H/2;clampCam()}redraw()}
+function redraw(){if(view==='garden'&&!S.banned)drawGarden(performance.now());viewBar()}
+function viewBar(){const[L,R,T,B]=bounds(),big=fitZ()<.995,b=$('fit');b.hidden=!big;b.textContent=Z>minZ()+.02?'See whole garden':'Zoom back in'}
+function zoomAt(z,fx,fy){const wx=camX+fx*W,wy=camY+fy*H;Z=z;layout();camX=wx-fx*W;camY=wy-fy*H;clampCam();redraw()}
+
+function plantFor(h){setSeason();const th=heightFor(h.days)*(.9+(h.seed%97)/97*.18),p=oddMake(h.seed,0,0,th/HEIGHT.odd);p.h=th;p.fog=0;return p}
+function mkVeg(r,dx,dy,hgt,delay){return{dx,dy,x:0,y:0,h:hgt,fog:0,type:['tuft','clover','sprig','rosette','bloom','vine','clover','tuft'][(r()*8)|0],li:r()*4|0,delay,R:Array.from({length:24},r),tint:r()*5|0,phase:r()*7}}
+function vegFor(h,p){const r=rng(h.seed+season*99),out=[],n=8;for(let i=0;i<n;i++){const d=i%2?1:-1;out.push(mkVeg(r,d*(6+r()*22),(i<3?-6:2)+r()*8,(5+r()*8)*Math.min(1.35,.65+p.h/130),.08+i*.065))}return out}
+
+/* ---------- roots between neighbours ---------- */
+const REACH=108;
+const apart=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*1.3);
+const neighbours=h=>S.habits.filter(o=>o!==h&&apart(h,o)<REACH).sort((a,b)=>apart(h,a)-apart(h,b));
+function buildLinks(){const seen=new Set(),out=[];for(const h of S.habits)for(const o of neighbours(h).slice(0,3)){const[a,b]=h.id<o.id?[h,o]:[o,h],key=a.id+'|'+b.id;if(seen.has(key))continue;seen.add(key);
+ const r=rng((a.seed^(b.seed<<1))+7),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,bend=(r()<.5?-1:1)*len*(.14+r()*.18),mx=(a.x+b.x)/2-dy/len*bend,my=(a.y+b.y)/2+dx/len*bend*.6;
+ const at=q=>[(1-q)**2*a.x+2*q*(1-q)*mx+q*q*b.x,(1-q)**2*a.y+2*q*(1-q)*my+q*q*b.y+2],veg=[],n=Math.max(4,Math.round(len/7));
+ for(let i=1;i<n;i++){const q=i/n,[X,Y]=at(q),near=q<.5?q*2:(1-q)*2,v=mkVeg(rng(a.seed+b.seed+i*131+season*7),0,0,4+r()*7+near*1.5,.14+near*.42);v.wx=X+(i%2?1:-1)*(r()*9)*Math.abs(dy)/len+(r()-.5)*6;v.wy=Y+(i%2?1:-1)*(1+r()*6)*(.35+.65*Math.abs(dx)/len);v.q=q;veg.push(v)}
+ out.push({a,b,at,len,veg,wig:r()*7})}return out}
+const reach=s=>ramp(s,.05,.55);
+/* how far the roots of each end have travelled along the link, 0..1 */
+const spread=(l,sa,sb)=>[.64*reach(sa),.64*reach(sb)];
+
+/* ---------- mud ---------- */
+const MUD=[['#3d2a1e','#6a4a33','#876044','#ab825c'],['#3a281c','#654630','#835d40','#a87e57'],['#38241a','#613f2a','#7f573a','#a5764e'],['#4a4140','#756863','#93857d','#c9d3dc']];
+const grain=(a,b)=>(((a*73856093)^(b*19349663))>>>0)%1000/1000;
+function mud(cx,cy,rx,ry,seed){if(rx<1.5)return;const P=MUD[season],X=Math.round(cx),Y=Math.round(cy),ox=Math.round(camX),oy=Math.round(camY);
+ for(let j=-Math.ceil(ry*1.35);j<=ry*1.35;j++)for(let i=-Math.ceil(rx*1.35);i<=rx*1.35;i++){const wx=X+i+ox,wy=Y+j+oy,n=grain(wx>>1,wy),m=grain((wx>>2)+11,(wy>>1)+5),an=Math.atan2(j/ry,i/rx),edge=1+(m-.5)*.42+Math.sin(an*5+seed)*.09,d=Math.hypot(i/rx,j/(ry+.5));
+  if(d>edge){if(d<edge+.24&&n>.86)px(X+i,Y+j,P[1]);continue}
+  px(X+i,Y+j,d>edge-.2?(j>0?P[0]:P[1]):n>.93?P[3]:n>.62?P[2]:n<.1?P[0]:P[1])}}
+function pebble(X,Y,k){ball(X,Y,1.6+k,1.1+k*.5,season===3?['#8796a4','#bccbd8','#e4ecf3','#ffffff']:['#5d554c','#8c8276','#b6ac9d','#ddd5c6'])}
+function ground(sizes){fog=0;fogRGB=[255,255,255];
+ for(const l of links){const sa=sizes[l.a.id],sb=sizes[l.b.id],[ea,eb]=spread(l,sa,sb),n=Math.ceil(l.len/3);
+  for(let i=0;i<=n;i++){const q=i/n,inA=q<=ea,inB=q>=1-eb;if(!inA&&!inB)continue;const[wx,wy]=l.at(q),X=wx-camX,Y=wy-camY;if(X<-14||X>W+14||Y<-10||Y>H+10)continue;
+   const depth=Math.max(inA?(ea-q)*3:0,inB?(q-(1-eb))*3:0),w=1.4+Math.min(1,depth)*(2.2+(inA&&inB?1.4:0))+Math.abs(q-.5)*3+Math.sin(q*l.len*.19+l.wig)*1.1;mud(X+Math.sin(q*l.len*.11+l.wig*2)*2.2,Y,w+1,w*.55+.6,l.wig)}}
+ for(const h of S.habits){const e=plants[h.id],s=sizes[h.id],X=h.x-camX,Y=h.y-camY;if(!e||X<-70||X>W+70||Y<-30||Y>H+30)continue;
+  const rx=9+ramp(s,.05,.9)*Math.min(30,e.p.h*.34);mud(X,Y+2,rx,rx*.36,h.seed%7);const r=rng(h.seed+3);for(let i=0;i<5;i++){const u=r()*2-1,v=r(),k=r();if(i<1+s*5)pebble(X+u*rx*.95,Y+2+(v-.4)*rx*.52,k*.8)}}
+ /* the roots themselves */
+ for(const l of links){const sa=sizes[l.a.id],sb=sizes[l.b.id],[ea,eb]=spread(l,sa,sb),n=Math.ceil(l.len*1.3);
+  for(const[end,from,h]of[[ea,0,l.a],[eb,1,l.b]]){if(end<=0)continue;const dead=h.state==='dead',main=dead?'#4d4540':'#e8c99a',fine=dead?'#5c534c':'#c8a272';
+   for(let i=0;i<=n*end;i++){const q=i/n,t=from?1-q:q,[wx,wy]=l.at(t),k=Math.sin(Math.PI*Math.min(1,q*1.2)),off=Math.sin(t*l.len*.21+l.wig+from*2.1)*2.7*k,X=wx-camX,Y=wy-camY+off;
+    px(X,Y,main);if(q<end*.45)px(X,Y+1,fine);
+    if(i%13===6){const d=(i%26<13?1:-1);for(let j=1;j<7;j++)px(X+(from?-1:1)*j*.8,Y+d*j*.62+Math.sin(j)*.6,fine)}}}
+  if(ea+eb>=1){const[wx,wy]=l.at((ea+1-eb)/2),X=wx-camX,Y=wy-camY;ball(X,Y,2.6,2,['#6b5318','#d6a93a','#ffdc72','#fff7cf'])}}}
+function wild(){const out=[],T=128,white=S.set.white,hz=horizon();for(let tx=Math.floor((camX-20)/T);tx*T<camX+W+20;tx++)for(let ty=Math.floor((camY-20)/T);ty*T<camY+H+20;ty++){const r=rng((tx*7349+ty*9157+season)|0);for(let i=0;i<(white?2:9);i++){const v=mkVeg(r,0,0,3+r()*6,0);v.type=['tuft','tuft','clover','bloom','rosette'][r()*5|0];v.wx=(tx+r())*T;v.wy=(ty+r())*T;if(v.wy>hz+6&&!S.habits.some(h=>Math.hypot(h.x-v.wx,h.y-v.wy)<22))out.push(v)}}return out}
+let wildList=[];
+function rebuild(){layout();setSeason();plants={};for(const h of S.habits){const p=plantFor(h);plants[h.id]={p,veg:vegFor(h,p)}}links=buildLinks();clampCam();bgKey='';viewBar()}
+/* the still layer: land, soil and roots. Repainted only when the camera or the growth changes */
+function paintBg(sizes){const ox=Math.round(camX),oy=Math.round(camY);GY=horizon()-oy;
+ const key=[season,demoSeason,S.set.white,W,H,ox,oy,GY,S.habits.map(h=>h.id+Math.round(sizes[h.id]*160)+h.state[2]+Math.round(h.x)).join()].join();
+ if(key===bgKey)return;bgKey=key;setBuf(W,H);buf.fill(0);const white=S.set.white;fog=0;fogRGB=white?[255,255,255]:rgb(theme.dark);
+ const tiles=(T,Th,f)=>{for(let tx=Math.floor((ox-16)/T);tx*T<ox+W+16;tx++)for(let ty=Math.floor((oy-16)/Th);ty*Th<oy+H+16;ty++)f(tx*T-ox,ty*Th-oy,((tx*37+ty*101)%900+900)%900)};
+ if(white){const fleck=['#dfe9d8','#e2e8cf','#eee0cc','#d6e4ee'][season];tiles(200,200,(bx,by,k)=>{for(let i=0;i<34;i++){const[a,b,d]=dots[i+k];rect(bx+a*200,by+b*200,1+d*3,1,fleck)}
+   for(let i=40;i<52;i++){const[a,b,d]=dots[i+k],X=bx+a*200,Y=by+b*200;if(season===0){for(let q=0;q<4;q++)blade(X,Y,q*1.57+d*3,2.2+d,1.2,C.blush,{sharp:.5,sq:.6})}else if(season===1){for(let q=-1;q<=1;q++)blade(X,Y,-1.57+q*.6,3+d*3,.9,GREEN[2],{})}else if(season===2)blade(X,Y,d*6.28,5+d*3,2+d,AUT[i%4],{vein:1,sq:.55,sharp:1});else{oval(X,Y+1,5+d*6,1+d,'#dde8f1');oval(X-1,Y,3+d*3,1,'#edf3f8')}}})}
+ else{const top=wx=>GY-48+Math.sin(wx/27)*8+Math.sin(wx/8)*3;
+  if(GY>-4){for(let X=0;X<W;X++)rect(X,top(X+ox),1,Math.max(0,H-top(X+ox)),theme.wall[0]);
+   tiles(256,1e5,(bx,by,k)=>{for(let i=0;i<260;i++){const[a,b,d]=dots[i+k%500],X=bx+a*256;if(X<-14||X>W+14)continue;const Y=top(X+ox)+b*48;fog=b<.3?.25:.5+d*.15;blade(X,Y,d*6.28,7+d*6,3+d*2,season===2?AUT[i%4]:theme.wall,{vein:1});fog=0;
+    if(season===0&&i%11===0&&b<.7)for(let n=0;n<4;n++){for(let q=0;q<5;q++)blade(X+(n%2)*6-n,Y+n*2.5,q*1.2566+d,3.4,1.8,C.blush,{k:1.3,sharp:.5});px(X+(n%2)*6-n,Y+n*2.5,'#f4c430')}
+    if(season===3&&b<.45&&i%2===0)ball(X,Y-3,3+d*4,1.5+d,['#8fa6bb','#b9cddc','#e4eef5','#ffffff'])}})}
+  fog=0;const so=theme.soil,g0=Math.max(0,GY);rect(0,g0,W,H-g0,so[1]);
+  tiles(200,160,(bx,by,k)=>{for(let i=0;i<520;i++){const[a,b,d]=dots[i+k],X=bx+a*200,Y=by+b*160;if(Y<GY)continue;if(season===3){if(i%3===0)oval(X,Y,2+d*4,1+d,d<.35?so[0]:so[2])}else{if(i%2)oval(X,Y,1+d*2.2,d*1.6,d<.55?so[0]:so[2]);else if(season===2&&i%6===0)blade(X,Y,d*6.28,5+d*3,2+d,AUT[(i>>2)%4],{vein:1,sq:.55,sharp:1})}}})}
+ ground(sizes);wildList=wild();bg=buf.slice()}
+function paintSky(L){const SH=Math.round(H*.45),white=S.set.white,pack=(r,g,b)=>(255<<24|b<<16|g<<8|r)>>>0,day=L.h>=6&&L.h<19,f=day?(L.h-6)/13:((L.h+5)%24)/11,ox=14+f*(BW-28),oy=SH*.55-Math.sin(Math.PI*f)*SH*.42,R=day?8:7,
+  mul=white?L.mul.map(v=>.55+.45*v):L.mul,seen=new Map(),stars=!white&&night>.05;
+ for(let j=0;j<BH;j++){const k=clamp(j/(Math.max(90,GY)-30)),sky=white?[255,255,255]:[0,1,2].map(n=>mix(L.top[n],L.low[n],Math.round(k*9)/9)|0),skyC=pack(...sky);
+  for(let i=0;i<BW;i++){const n=j*BW+i,v=buf[n];
+   if(v===0){let c=skyC;const dx=i-ox,dy=j-oy,d=dx*dx+dy*dy;
+    if(d<R*R&&(day||(dx-3)**2+(dy+3)**2>R*R*.8))c=day?(white?pack(255,205,80):d<R*R*.45?pack(255,250,214):pack(255,222,120)):white?pack(150,160,205):pack(236,240,214);
+    else if(!white&&day&&d<(R+3)**2&&(i+j)%2)c=pack(255,232,170);
+    else if(stars&&((i*7919+j*104729)%467)===0&&j<GY-35)c=night>.6?pack(235,240,255):pack(160,170,210);buf[n]=c}
+   else{let o=seen.get(v);if(o===undefined){o=pack(Math.min(255,(v&255)*mul[0])|0,Math.min(255,(v>>8&255)*mul[1])|0,Math.min(255,(v>>16&255)*mul[2])|0);seen.set(v,o)}buf[n]=o}}}}
+/* weather and living things */
+const rainy=()=>season!==3&&rng(today()*13)()<.14;
+function sky(t){fog=0;const white=S.set.white;fogRGB=[0,0,0];
+ if(!white&&GY>50&&night<.7&&season!==3)for(let n=0;n<3;n++){const[a,b]=dots[n+60],cx=((a*W+t*(2+n))%(W+60))-30,cy=8+b*(GY*.3),c=night>.3?'#7b7ea8':rainy()?'#b6c2cc':'#f7fbfb';oval(cx,cy,13,3,c);oval(cx-5,cy-3,7,3,c);oval(cx+6,cy-2,6,2,c)}}
+function critter(i,t,sx,sy,speed){const[a,b]=dots[i];return[(a*W+Math.sin(t*speed+i*2)*34+W)%W,sy+b*(H-sy-20)+Math.sin(t*speed*2.3+i)*9]}
+function lifeForms(t){const GY=Math.round(H*.45);fog=0;fogRGB=[22,30,66];const grown=S.habits.filter(h=>h.state==='grown').length,white=S.set.white,dim=night>.5;
+ if(!dim&&season!==3){
+  for(let i=0;i<Math.min(7,1+grown);i++){const[X,Y]=critter(i+30,t,GY-60,0,.5),f=.35+.65*Math.abs(Math.sin(t*9+i)),c=C[['orange','blue','yellow','pink','white','violet','red'][i]];for(const d of[-1,1]){blade(X,Y,d<0?3.7:-.55,6.5*f,2.8,c,{k:1.4,sharp:.45});blade(X,Y,d<0?2.5:.65,5*f,2.2,c,{k:1.4,sharp:.45})}rect(X,Y-2,1,6,'#2a1c18')}
+  for(let i=0;i<Math.min(5,1+(grown>>1));i++){const[X,Y]=critter(i+50,t,GY-20,0,1.4),d=Math.cos(t*1.4+i*2+100)>0?1:-1;ball(X,Y,2.6,2,['#3a2606','#b97d0a','#f5bd1c','#ffe373']);rect(X-1*d,Y-2,1,4,'#2a1c10');px(X+3*d,Y,'#1c140c');const f=Math.sin(t*40+i)>0;oval(X-d,Y-(f?4:3),2,f?1:0,'#eaf6ff')}}
+ if(night<.45){for(let i=0;i<(season===3?2:3);i++){const X=(t*(9+i*4)+i*83)%(W+30)-15,Y=18+i*15+Math.sin(t+i)*4,f=Math.sin(t*7+i*2)*2.5;for(const d of[-1,1]){line(X,Y,X+d*3,Y-f,'#2d3442');line(X+d*3,Y-f,X+d*5,Y-f*.4,'#2d3442')}}}
+ if(season!==3){const X=(t*1.1)%(W+24)-12,Y=H-9;oval(X-1,Y+3,6,0,'#9fb86a');ball(X-3,Y,4,3.6,['#3d2113','#7a4524','#a86a3a','#dca468']);px(X-3,Y,'#3d2113');rect(X,Y+1,6,2,'#c9d58c');line(X+5,Y+1,X+7,Y-3,'#c9d58c');px(X+7,Y-4,'#222');
+  const lx=W-((t*2.3)%(W+20))+6,ly=GY+14+Math.sin(t*.6)*5;ball(lx,ly,2.6,2,['#4a0a0a','#a81e18','#e0352a','#ff8a70']);rect(lx,ly-2,1,4,'#1a0c0a');px(lx-3,ly,'#1a0c0a')}
+ if(night>.5){if(season!==3)for(let i=0;i<10+Math.min(14,grown*3);i++){const[X,Y]=critter(i+90,t,GY-60,0,.35);if(Math.sin(t*2.5+i*2)>-.3){ball(X,Y,1.3,1.3,['#8fa83a','#d8ee5a','#f6ff9a','#ffffff']);for(const[u,v]of[[2,0],[-2,0],[0,2],[0,-2]])px(X+u,Y+v,'#a8bc48')}}
+  for(let i=0;i<2;i++){const[X,Y]=critter(i+120,t,GY-40,0,.8),f=Math.abs(Math.sin(t*11+i));for(const d of[-1,1])blade(X,Y,d<0?3.5:-.35,5*f+1,2.4,C.cream,{k:1.4,sharp:.5})}}
+ fog=Math.round(night*5)/10;
+ if(season===3)for(let i=0;i<70;i++){const[a,b,d]=dots[i+300],Y=(b*H+t*(9+d*16))%H,X=(a*W+Math.sin(t+i)*5+W)%W,c=white?(d>.5?'#a9c4dc':'#c6d9ea'):'#ffffff';px(X,Y,c);if(d>.75){px(X+1,Y,c);px(X,Y+1,c);px(X-1,Y,c);px(X,Y-1,c)}}
+ else if(rainy())for(let i=0;i<60;i++){const[a,b]=dots[i+400],Y=(b*H+t*130)%H,X=(a*W-t*18+9000)%W;line(X,Y,X-1,Y+4,'#a9cbe6')}
+ else if(season!==1){const sp=season===0;for(let i=0;i<14;i++){const[a,b,d]=dots[i+300],Y=(b*H+t*(7+d*10))%H,X=(a*W+t*(4+d*6)+Math.sin(t*1.3+i)*9)%W;blade(X,Y,t*(1+d)+i,sp?4:6,sp?2.2:2.7,sp?C.blush:AUT[i%4],{sharp:.7,vein:!sp})}}
+ fog=0;
+ bits=bits.filter(b=>t-b.t0<1.6);for(const b of bits){const a=t-b.t0;const X=b.x+b.vx*a,Y=b.y+b.vy*a+46*a*a;ball(X,Y,1.4,1.4,b.c)}}
+function celebrate(h){const e=plants[h.id];if(!e)return;const t=performance.now()/1000,ph=e.p.h,X=h.x,Y=h.y;for(let i=0;i<(h.state==='grown'?46:18);i++)bits.push({t0:t,x:X+(Math.random()-.5)*12,y:Y-ph*growth(h)*.7,vx:(Math.random()-.5)*46,vy:-20-Math.random()*45,c:i%3?['#17508a','#3f8fd0','#7cc4f0','#e4f6ff']:['#9a5d06','#dc9a0e','#f9ca25','#fff7b0']})}
+function shown(h,now){const a=anim[h.id],g=growth(h);if(!a)return g;const f=clamp((now-a.t0)/(a.dur||1400));if(f>=1){delete anim[h.id];return g}return mix(a.from,g,ease(f))}
+function shownWilt(h,now){const a=anim[h.id],d=wilting(h);if(!a||a.fromD===undefined)return d;return mix(a.fromD,d,ease(clamp((now-a.t0)/(a.dur||1400))))}
+function drawGarden(now){const t=now/1000;setSeason();const L=light(hourNow());night=nightOf(L.h);clampCam();const ox=Math.round(camX),oy=Math.round(camY),sizes={},wilts={};for(const h of S.habits){wilts[h.id]=shownWilt(h,now);sizes[h.id]=shown(h,now)}
+ paintBg(sizes);setBuf(W,H);buf.set(bg);const air=S.set.white?[255,255,255]:rgb(theme.dark),all=[];
+ const seen=(X,Y,m)=>X>-m&&X<W+m&&Y>-20&&Y<H+m*1.6;
+ const addVeg=(v,X,Y,s,dead)=>{if(seen(X,Y,24))all.push([Y,()=>{v.x=X;v.y=Y;airRGB=air;vegLife(v,s,t,dead?.9:0)}])};
+ for(const v of wildList)addVeg(v,v.wx-ox,v.wy-oy,.9);
+ for(const l of links){const[ea,eb]=spread(l,sizes[l.a.id],sizes[l.b.id]),met=ea+eb>=1;for(const v of l.veg){const inA=v.q<=ea,inB=v.q>=1-eb;if(!inA&&!inB)continue;const h=(v.q<.5?inA:!inB)?l.a:l.b;addVeg(v,v.wx-ox,v.wy-oy,Math.min(1,sizes[h.id]*(met?1.18:1)),h.state==='dead')}}
+ for(const h of S.habits){const e=plants[h.id];if(!e)continue;const d=wilts[h.id],s=sizes[h.id],X=Math.round(h.x)-ox,Y=Math.round(h.y)-oy;e.p.x=X;e.p.y=Y;
+  for(const v of e.veg)addVeg(v,X+v.dx,Y+v.dy,h.state==='grown'?1:s,h.state==='dead');
+  if(seen(X,Y,110))all.push([Y,()=>{fog=0;fogRGB=air;if(s<.07)seed(X,Y,s,.9);else life(e.p,s,t,d)}])}
+ all.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());fog=0;
+ const mask=buf.slice();buf.fill(0);sky(t);const clouds=buf.slice();buf.set(mask);paintSky(L);for(let i=0;i<buf.length;i++)if(clouds[i]&&!mask[i])buf[i]=clouds[i];
+ const flying=bits;bits=bits.map(b=>({...b,x:b.x-ox,y:b.y-oy}));lifeForms(t);const alive=new Set(bits.map(b=>b.t0));bits=flying.filter(b=>alive.has(b.t0));fog=0;fogRGB=[0,0,0];
+ if(S.set.tags)for(const h of S.habits){const e=plants[h.id];if(!e)continue;const s=growth(h),X=Math.round(h.x)-ox,top=Math.round(h.y)-oy-Math.max(8,e.p.h*ease(ramp(s,.14,.8)))-20,Y=top+Math.sin(t*3+h.seed)*1.5;
+  if(h.state==='growing'&&!doneToday(h)){const bad=missed(h)>=1;ball(X,Y,6,6,['#14304a','#e8f4ff','#ffffff','#ffffff']);const c=bad?['#6e140c','#b3281c','#e04a34','#ff9a84']:['#123f6e','#2368a8','#3f8fd0','#a8dcff'];ball(X,Y+1,2.8,2.6,c);blade(X,Y,-1.5708,5,2,c,{k:1.8,sharp:.5})}
+  else if(h.state==='grown'){px(X,Y,'#ffd84a');for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1],[0,2],[0,-2],[2,0],[-2,0]])px(X+u,Y+6+v,Math.sin(t*4+h.seed)>0?'#ffd84a':'#fff2b0')}}
+ if(ghost){const X=ghost.x-ox,Y=ghost.y-oy;seed(X,Y,.03,1);for(let a=0;a<6.28;a+=.4)px(X+Math.cos(a+t)*12,Y+Math.sin(a+t)*5,'#d99a1e');for(const o of S.habits)if(apart(ghost,o)<REACH)for(let q=.12;q<.9;q+=.07)px(X+(o.x-ghost.x)*q,Y+(o.y-ghost.y)*q,'#b08a58')}
+ x.putImageData(img,0,0)}
+/* close-up used in cards, sheets and previews */
+function portrait(target,h,s,d,t){if(!target)return;setSeason();const w=140,ht=150,_=0,L=light(hourNow());night=nightOf(L.h);setBuf(w,ht);buf.fill(0);const white=S.set.white;fog=0;fogRGB=white?[255,255,255]:rgb(theme.dark);
+ if(!white)for(let X=0;X<w;X++)rect(X,78+Math.sin(X/19)*6,1,ht,theme.dark);
+ if(white){const cx0=camX,cy0=camY;camX=camY=0;fogRGB=[255,255,255];mud(70,131,10+ramp(s,.05,.9)*24,3+ramp(s,.05,.9)*5,h.seed%7);camX=cx0;camY=cy0}else{for(let j=128;j<ht;j++)rect(0,j,w,1,theme.soil[1]);for(let i=0;i<80;i++){const[a,b,q]=dots[i];oval(a*w,130+b*20,1+q*2,q,theme.soil[q<.5?0:2])}}
+ const th=Math.min(100,heightFor(h.days)*1.08),p=oddMake(h.seed,70,128,th/HEIGHT.odd);p.h=th;
+ if(s<.07)seed(70,128,s,1.5);else life(p,s,t,d);fog=0;
+ const m=buf;for(let j=0;j<ht;j++){const k=j/90,c=white?[255,255,255]:[0,1,2].map(n=>mix(L.top[n],L.low[n],clamp(k))|0),sk=(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0,mul=white?L.mul.map(v=>.6+.4*v):L.mul;for(let i=0;i<w;i++){const n=j*w+i,v=m[n];m[n]=v===0?sk:(255<<24|Math.min(255,(v>>16&255)*mul[2])<<16|Math.min(255,(v>>8&255)*mul[1])<<8|Math.min(255,(v&255)*mul[0]))>>>0}}
+ if(target.width!==w){target.width=w;target.height=ht}target.getContext('2d').putImageData(img,0,0)}
+
+/* ---------- collection: every full bloom is caught for good ---------- */
+const num=n=>'#'+String(n).padStart(3,'0');
+function caught(){const m=new Map();for(const h of S.habits)if(h.state==='grown'){const n=species(h.seed).no;if(!m.has(n))m.set(n,[]);m.get(n).push(h)}for(const v of m.values())v.sort((a,b)=>a.end-b.end);return m}
+function renderDex(){const m=caught(),mine=[...m.keys()].sort((a,b)=>a-b),growing=S.habits.filter(h=>h.state==='growing').length;
+ $('v-dex').innerHTML=`<h2>My plants</h2><p class="muted" style="margin-bottom:10px">${mine.length} of ${TOTAL} collected${growing?' · '+growing+' mystery seed'+(growing>1?'s':'')+' growing':''}</p><div class="bar"><div style="width:${100*mine.length/TOTAL}%"></div></div>
+ ${mine.length?'<div class="mine">'+mine.map(n=>`<button data-dex="${n}"><canvas data-por="${m.get(n)[0].seed}"></canvas><span class="dn">${num(n)}${m.get(n).length>1?' · ×'+m.get(n).length:''}</span><span class="accname">${speciesNo(n).name}</span></button>`).join('')+'</div>':'<p class="empty">No blooms yet. Grow a seed to full bloom and it joins your collection.</p>'}
+ <h3 style="margin:20px 0 4px">Plant index</h3>${FORMS.map((f,fi)=>{const got=mine.filter(n=>speciesNo(n).form===fi).length;return`<details data-fam="${fi}"${openFam.has(fi)?' open':''}><summary><b>${f} family</b><span class="muted">${got} / 16</span></summary><div class="index">${STRAINS.map((_,i)=>{const n=fi*16+i+1,has=m.has(n),sp=speciesNo(n);return has?`<button data-dex="${n}" class="has"><i style="background:${sp.c[2]}"></i><span class="dn">${num(n)}</span>${sp.name.split(' ')[0]}</button>`:`<div><i></i><span class="dn">${num(n)}</span>???</div>`}).join('')}</div></details>`}).join('')}`;
+ $('v-dex').querySelectorAll('[data-por]').forEach(c=>portrait(c,{seed:+c.dataset.por,days:60},1,0,0));
+ $('v-dex').querySelectorAll('details').forEach(d=>d.ontoggle=()=>openFam[d.open?'add':'delete'](+d.dataset.fam))}
+const openFam=new Set();
+function dexSheet(n){const hs=caught().get(n);if(!hs)return;const sp=speciesNo(n),h=hs[0];openSheet(`<div class="between"><div><p class="muted">${num(n)} · ${FORMS[sp.form]} family</p><h2>${sp.name}</h2></div><button data-act="close" aria-label="Close">✕</button></div><canvas class="big" id="dx"></canvas>${hs.map(h=>`<div class="muted">Grown by “${esc(h.name)}” · ${h.days} days · bloomed ${fmt(h.end)}</div>`).join('')}`);sheetLive=t=>portrait($('dx'),{seed:h.seed,days:60},1,0,t);sheetLive(0)}
+
+/* ---------- private accounts ----------
+   The password never leaves this page. It is stretched into two separate keys: one encrypts the
+   garden (AES-256-GCM) and stays here; the other only proves who you are to the storage. */
+const VKEY='habit-garden-vault:',ROUNDS=600000;
+let session=null,remote=null,remoteKind='device',syncState='',syncError='',writeChain=Promise.resolve(),pushTimer=0,pushing=false,pushAgain=false;
+const enc=new TextEncoder(),dec=new TextDecoder();
+const hexOf=b=>[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');
+const b64=b=>{const u=new Uint8Array(b);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const sha=async s=>crypto.subtle.digest('SHA-256',enc.encode(s));
+async function derive(user,pass){const id=hexOf(await sha('habit-garden:id:'+user)),base=await crypto.subtle.importKey('raw',enc.encode(pass.normalize('NFKC')),'PBKDF2',false,['deriveBits']),
+ master=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:await sha('habit-garden:salt:'+user),iterations:ROUNDS},base,256),h=await crypto.subtle.importKey('raw',master,'HKDF',false,['deriveBits','deriveKey']),
+ info=n=>({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:enc.encode(n)}),
+ key=await crypto.subtle.deriveKey(info('encrypt'),h,{name:'AES-GCM',length:256},false,['encrypt','decrypt']),auth=hexOf(await crypto.subtle.deriveBits(info('sign-in'),h,256));
+ return{user,id,key,auth}}
+async function seal(s,who){const iv=crypto.getRandomValues(new Uint8Array(12)),data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(who.id)},who.key,enc.encode(JSON.stringify(s)));return{v:2,id:who.id,updated:s.updated||0,iv:b64(iv),data:b64(data)}}
+async function open_(e,who){const o=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(e.iv),additionalData:enc.encode(who.id)},who.key,unb64(e.data))));if(!valid(o))throw new Error('Unreadable garden.');return o}
+const sealed=e=>e&&e.v===2&&typeof e.data==='string'&&typeof e.iv==='string';
+const realState=()=>demo?realSaved:S;
+const newer=(r,l)=>(r.banned&&!l.banned)||(r.banned===l.banned&&(!l.habits.length&&r.habits.length>0||r.updated>l.updated&&(r.habits.length>0||!l.habits.length)));
+
+/* writes are queued so an older garden can never land after a newer one */
+function persist(){if(!session)return writeChain;const who=session;writeChain=writeChain.then(async()=>{if(session!==who)return;saveOK=store.put(VKEY+who.id,await seal(realState(),who))}).catch(()=>{saveOK=false});pushLater();return writeChain}
+function pushLater(){if(!remote||!session)return;clearTimeout(pushTimer);pushTimer=setTimeout(push,900)}
+function note(state,err){syncState=state;syncError=err||'';const e=$('syncnote');if(e)e.textContent=storageText()}
+async function push(){if(!remote||!session)return;if(pushing){pushAgain=true;return}pushing=true;const who=session;note('busy');
+ try{const s=realState(),res=await remote.save(who,await seal(s,who));if(session!==who)return;if(res.stale&&sealed(res.blob)){const r=await open_(res.blob,who);if(newer(r,realState()))await adopt(r);else{realState().updated=Math.max(Date.now(),r.updated+1);persist()}}note('ok')}
+ catch(e){note('error',String(e.message||e))}finally{pushing=false;if(pushAgain){pushAgain=false;pushLater()}}}
+async function pull(){if(!remote||!session)return;const who=session;note('busy');try{const blob=await remote.login(who);if(session!==who)return;if(sealed(blob)){const r=await open_(blob,who);if(newer(r,realState()))await adopt(r)}note('ok');push()}catch(e){note('error',String(e.message||e))}}
+async function adopt(r){const s=clean(r);if(demo)realSaved=s;else{S=s;S.intro=true}saveOK=store.put(VKEY+session.id,await seal(s,session));if(!demo){settle();refresh();home();redraw()}}
+
+/* where the encrypted garden is kept besides this device */
+const syncUrl=()=>String(window.HABIT_GARDEN_SYNC||'').trim();
+const goodUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(u)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(u);
+async function sheetCall(body){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{let j;try{const res=await fetch(syncUrl(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c.signal,redirect:'follow'});j=await res.json()}catch(e){throw Object.assign(new Error('Could not reach your Google Sheet.'),{offline:true})}if(!j.ok)throw new Error(j.error||'The sheet said no.');return j}finally{clearTimeout(t)}}
+const sheetStore={register:(w,blob,invite)=>sheetCall({action:'register',id:w.id,auth:w.auth,invite,blob}),login:async w=>(await sheetCall({action:'login',id:w.id,auth:w.auth})).blob,save:(w,blob)=>sheetCall({action:'save',id:w.id,auth:w.auth,blob})};
+let oldCloudGarden=null;
+const claudeStore=doc=>{const read=async()=>{const snap=await Promise.race([doc.get(),new Promise((_,no)=>setTimeout(()=>no(Object.assign(new Error('Your account storage is slow.'),{offline:true})),9000))]),d=snap.exists?snap.data():null;try{return d&&d.json?JSON.parse(d.json):null}catch(e){return null}},write=b=>doc.set({json:JSON.stringify(b)});
+ return{register:async(w,blob)=>{if(sealed(await read()))throw new Error('This account already has a garden. Log in instead.');await write(blob)},
+  login:async w=>{const b=await read();if(!sealed(b))return null;if(b.id!==w.id)throw new Error('Wrong username or password.');return b},
+  save:async(w,blob)=>{const cur=await read();if(sealed(cur)&&cur.updated>blob.updated)return{stale:true,blob:cur};await write(blob);return{}},
+  peek:read}};
+async function findStorage(){if(goodUrl(syncUrl())){remote=sheetStore;remoteKind='sheet';return}
+ try{if(window.claude&&claude.use){const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),uid=db&&user?await user.id():null;if(uid){remote=claudeStore(db.doc('data/users/'+uid+'/garden'));remoteKind='claude';const b=await remote.peek();if(valid(b))oldCloudGarden=b}}}catch(e){}}
+
+/* "stay signed in" keeps the keys in the browser's key store, in a form that cannot be read out */
+function keyBox(mode,f){return new Promise((ok,no)=>{const o=indexedDB.open('habit-garden',1);o.onupgradeneeded=()=>o.result.createObjectStore('keys');o.onerror=()=>no(o.error);o.onsuccess=()=>{const db=o.result,tx=db.transaction('keys',mode),q=f(tx.objectStore('keys'));tx.oncomplete=()=>{db.close();ok(q.result)};tx.onerror=()=>{db.close();no(tx.error)}}})}
+const remember=w=>keyBox('readwrite',s=>s.put(w,'session')).catch(()=>{});
+const recall=()=>keyBox('readonly',s=>s.get('session')).catch(()=>null);
+const forget=()=>keyBox('readwrite',s=>s.delete('session')).catch(()=>{});
+const PLAIN=['habit-garden-v1','habit-garden-demo','habit-garden-demo2','habit-garden-sheet'];
+const unencrypted=()=>{const l=store.get(KEY);return valid(l)?l:valid(oldCloudGarden)?oldCloudGarden:null};
+const wipePlain=()=>{for(const k of PLAIN)try{localStorage.removeItem(k)}catch(e){}};
+
+async function createAccount(user,pass,invite){const who=await derive(user,pass);const here=store.get(VKEY+who.id);let kept=null;if(sealed(here)){if(remote)try{kept=await open_(here,who)}catch(e){}if(!kept)throw new Error('That name already has a garden on this device. Log in instead.')}
+ const old=kept||unencrypted(),s=old?clean(old):fresh();if(old)s.updated=Date.now();const blob=await seal(s,who);if(remote)await remote.register(who,blob,invite);
+ if(!store.put(VKEY+who.id,blob)&&!remote)throw new Error('This browser is blocking storage, so nothing could be saved.');wipePlain();return[who,s]}
+async function signIn(user,pass){const who=await derive(user,pass),local=store.get(VKEY+who.id);let mine=null,far=null,offline=null;
+ if(sealed(local))try{mine=await open_(local,who)}catch(e){}
+ if(remote)try{const b=await remote.login(who);if(sealed(b))far=await open_(b,who)}catch(e){if(!e.offline){if(mine&&remoteKind==='sheet'&&/Wrong username/.test(e.message))throw new Error('This garden is only on this device so far. Choose Create account with the same name and password to add it to the sheet.');throw e}offline=e}
+ if(!mine&&!far){if(offline)throw offline;throw new Error(sealed(local)?'Wrong username or password.':remoteKind==='device'?'No garden for that login on this device. Check it, or create an account.':'Wrong username or password.')}
+ let s=far&&(!mine||newer(far,mine))?clean(far):clean(mine);const old=unencrypted();if(old&&!s.habits.length){s=clean(old);s.updated=Date.now()}if(old)wipePlain();
+ saveOK=store.put(VKEY+who.id,await seal(s,who));return[who,s]}
+
+let lockMode='in';
+function showLock(msg){const make=lockMode==='new',where=remoteKind==='sheet'?'Encrypted here, then saved to the garden’s Google Sheet.':remoteKind==='claude'?'Encrypted here, then saved to your account.':'Encrypted and saved on this device only.';
+ $('over').classList.remove('show');$('lock').classList.add('show');
+ $('lock').innerHTML=`<form id="lockform" autocomplete="on"><h1>Habit Garden</h1><p class="muted">${where}</p><div class="tabs"><button type="button" data-lock="in" class="${make?'':'on'}">Log in</button><button type="button" data-lock="new" class="${make?'on':''}">Create account</button></div>
+ <label class="f" for="lu">Username</label><input type="text" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required>
+ <label class="f" for="lp">Password</label><input type="password" id="lp" autocomplete="${make?'new-password':'current-password'}" required>
+ ${make?'<label class="f" for="lp2">Password again</label><input type="password" id="lp2" autocomplete="new-password" required>':''}${make&&remoteKind==='sheet'?'<label class="f" for="li">Invite code</label><input type="password" id="li" autocomplete="off" required>':''}
+ <label class="keep"><input type="checkbox" id="lk"> Stay signed in on this device</label>
+ ${make?'<p class="warn">There is no password reset. If you forget it, your garden cannot be opened by anyone.</p>':''}${make&&unencrypted()?'<p class="muted">The garden already on this device will move into this account and be encrypted.</p>':''}
+ <p class="warn" id="lerr" role="alert">${msg||''}</p><button type="button" class="primary wide" id="lgo">${make?'Create my garden':'Open my garden'}</button></form>`;
+ const f=$('lockform');f.onsubmit=submitLock;$('lgo').onclick=submitLock;f.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')submitLock(e)}}
+async function submitLock(e){e.preventDefault();if($('lgo').disabled)return;const make=lockMode==='new',user=$('lu').value.trim().toLowerCase(),pass=$('lp').value,err=m=>$('lerr').textContent=m;
+ if(!window.crypto||!crypto.subtle)return err('This browser cannot encrypt here. Open the app over https.');
+ if(user.length<3)return err('Use a username of at least 3 characters.');if(make){if(pass.length<10)return err('Use a password of at least 10 characters.');if(pass!==$('lp2').value)return err('The two passwords do not match.')}
+ const b=$('lgo'),label=b.textContent;b.disabled=true;b.textContent='Unlocking…';err('');
+ try{const[who,s]=make?await createAccount(user,pass,$('li')?$('li').value.trim():''):await signIn(user,pass);if($('lk').checked)await remember(who);else await forget();$('lockform').reset();startApp(who,s);if(!make)pushLater()}
+ catch(x){b.disabled=false;b.textContent=label;err(x.message||'Something went wrong.')}}
+async function logOut(){clearTimeout(pushTimer);await persist();if(remote){clearTimeout(pushTimer);await push()}await forget();session=null;location.reload()}
+const storageText=()=>!saveOK?'This browser is blocking storage.':remoteKind==='device'?'Encrypted on this device only.':syncState==='busy'?'Saving…':syncState==='error'?'Saved on this device. Sync failed: '+syncError:remoteKind==='sheet'?'Encrypted, and saved to the Google Sheet.':'Encrypted, and saved to your account.';
+const accountCard=()=>`<div class="card"><h3>Your account</h3><p>Signed in as <b>${esc(session?session.user:'')}</b></p><p class="muted" id="syncnote">${storageText()}</p><p class="muted">Your password never leaves this device and cannot be reset.</p><div class="row" style="margin-top:8px">${remote?'<button data-lockact="sync">Sync now</button>':''}<button data-lockact="out">Log out</button></div></div>`;
+
+/* ---------- interface ---------- */
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)}
+function buzz(p){if(S.set.buzz)try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+let sheetLive=null,sheetState=null;
+function openSheet(html,state){$('sheet').innerHTML=html;$('shade').classList.add('show');$('sheet').scrollTop=0;sheetState=state||null;sheetLive=null}
+function closeSheet(){$('shade').classList.remove('show');sheetLive=null;sheetState=null;ghost=null}
+const slotName=k=>(SLOTS.find(s=>s[0]===k)||SLOTS[4])[1];
+function status(h){if(h.state==='dead')return`<span class="warn">Died on ${fmt(h.end)}</span>`;if(h.state==='grown')return`<span class="ok">Fully bloomed on ${fmt(h.end)}</span>`;if(doneToday(h))return'<span class="ok">Done for today</span>';const m=missed(h);return m>=1?'<span class="warn">Wilting! Miss today and it dies.</span>':'<span class="muted">Waiting for today’s punch</span>'}
+const monthOf=n=>{const d=dt(n);return d.getUTCFullYear()*12+d.getUTCMonth()};
+const lastDate=h=>h.state==='growing'?today()+(h.days-h.checks.length)-(doneToday(h)?0:1):h.end;
+function punchCard(h){const t=today(),from=monthOf(h.start),to=monthOf(lastDate(h)),m=Math.max(from,Math.min(to,cardMonth[h.id]??monthOf(Math.min(t,lastDate(h))))),y=Math.floor(m/12),mo=m%12,first=Date.UTC(y,mo,1)/864e5,len=new Date(Date.UTC(y,mo+1,0)).getUTCDate(),lead=(dt(first).getUTCDay()+6)%7;
+ let o=['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>`<span class="wd">${d}</span>`).join('')+'<span></span>'.repeat(lead);
+ for(let i=0;i<len;i++){const n=first+i,done=h.checks.includes(n),fx=done&&punched&&punched.id===h.id&&punched.day===n,p=(h.at&&h.at[n])||[0,0],open=h.state==='growing'&&n>=h.start&&n<=t;
+  o+=`<button class="date${open?'':' off'}${n===t?' today':''}" style="--dx:${p[0]|0}px;--dy:${p[1]|0}px" data-date="${n}" data-id="${h.id}" aria-label="${fmt(n)}${done?', punched':''}" aria-pressed="${done}">${done?`<span class="hole${fx?' fresh':''}"></span>${fx?'<i class="chad"></i><i class="ring"></i><i class="die"></i>':''}`:`<span class="num">${i+1}</span>`}</button>`}
+ return`<div class="pcard${punched&&punched.id===h.id?' shake':''}"><div class="ptop"><button data-pm="-1" data-id="${h.id}" data-m="${m}"${m<=from?' disabled':''} aria-label="Previous month">‹</button><b>${MONTHS[mo]} ${y}</b><button data-pm="1" data-id="${h.id}" data-m="${m}"${m>=to?' disabled':''} aria-label="Next month">›</button></div><div class="pgrid">${o}</div></div>`}
+let openId;
+const brief=h=>h.state==='dead'?'<span class="warn">Died</span>':h.state==='grown'?'<span class="ok">'+species(h.seed).name+'</span>':h.checks.length+' of '+h.days+(doneToday(h)?' · <span class="ok">done today</span>':missed(h)>=1?' · <span class="warn">wilting</span>':'');
+function habitCard(h){const open=openId===h.id;return`<article class="acc${open?' open':''}"><button class="acchead" data-acc="${h.id}" aria-expanded="${open}"><canvas class="thumb" data-thumb="${h.id}"></canvas><span class="acctext"><span class="accname">${esc(h.name)}</span><span class="muted">${brief(h)}</span></span><span class="chev" aria-hidden="true"></span></button>${open?`<div class="accbody">${punchCard(h)}${h.state==='dead'?`<div class="row"><button data-act="again" data-id="${h.id}">Plant it again</button><button data-act="uproot" data-id="${h.id}">Compost</button></div>`:''}<button class="link" data-act="open" data-id="${h.id}">Plant details and reminders</button></div>`:''}</article>`}
+function thumbs(root){root.querySelectorAll('[data-thumb]').forEach(c=>{const h=S.habits.find(h=>h.id===c.dataset.thumb);if(h)portrait(c,h,growth(h),wilting(h),0)})}
+function renderToday(){const rank=h=>(h.state==='dead'?10:0)+SLOTS.findIndex(s=>s[0]===h.slot),list=[...S.habits].sort((a,b)=>rank(a)-rank(b)),growing=S.habits.filter(h=>h.state==='growing'),d=growing.filter(doneToday).length+S.habits.filter(h=>h.state==='grown'&&h.end===today()).length,tot=growing.length+S.habits.filter(h=>h.state==='grown'&&h.end===today()).length;
+ const card=list.filter(h=>h.state!=='grown'),grown=list.filter(h=>h.state==='grown');
+ if(openId===undefined&&list.length===1)openId=list[0].id;
+ $('v-today').innerHTML=`<h2>Today, ${fmt(today(),1)}</h2><p class="muted" style="margin-bottom:8px">${tot?d+' of '+tot+' punched today':'No habits growing yet.'}</p>${card.map(habitCard).join('')}${grown.length?'<h3 style="margin:18px 0 2px">In full bloom</h3>'+grown.map(habitCard).join(''):''}${list.length?'':'<button class="primary wide" data-act="goplant">Plant your first habit</button>'}`;thumbs($('v-today'))}
+let calMonth=null,calPick=null,calFilter='all';
+function dayInfo(n){const hs=S.habits.filter(h=>(calFilter==='all'||h.id===calFilter)&&n>=h.start&&n<=(h.end??today()));const done=hs.filter(h=>h.checks.includes(n)),miss=hs.filter(h=>!h.checks.includes(n)&&n<today()&&n>h.start);return{hs,done,miss}}
+function renderCal(){const t=today();if(calMonth===null){const d=dt(t);calMonth=d.getUTCFullYear()*12+d.getUTCMonth();calPick=t}
+ const y=Math.floor(calMonth/12),m=calMonth%12,first=Date.UTC(y,m,1)/864e5,len=new Date(Date.UTC(y,m+1,0)).getUTCDate(),lead=(dt(first).getUTCDay()+6)%7;
+ let cells=['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>`<div class="dow">${d}</div>`).join('')+'<div></div>'.repeat(lead);
+ for(let i=0;i<len;i++){const n=first+i,{done,miss}=dayInfo(n),cls=[done.length?(miss.length||(n===t&&done.length<dayInfo(n).hs.length)?'part':'full'):miss.length?'miss':'',n===t?'today':'',n===calPick?'pick':''].join(' ');cells+=`<button class="${cls}" data-day="${n}">${i+1}${done.length?`<i>${done.length}✓</i>`:''}</button>`}
+ const info=dayInfo(calPick),ev=S.log.filter(l=>l.day===calPick);
+ $('v-cal').innerHTML=`<div class="calhead"><button data-cal="-1" aria-label="Previous month">‹</button><h2 style="font-family:var(--cal);font-size:19px;font-weight:700">${MONTHS[m]} ${y}</h2><button data-cal="1" aria-label="Next month">›</button></div><select id="filter" style="margin-bottom:10px;font-family:var(--cal)" aria-label="Filter by habit"><option value="all">All habits</option>${S.habits.map(h=>`<option value="${h.id}"${h.id===calFilter?' selected':''}>${esc(h.name)}</option>`).join('')}</select><div class="cal">${cells}</div><p class="muted" style="margin:10px 0;font-family:var(--cal)">Dark green: all done · Light green: partly · Red: missed · Gold ring: today</p><div class="card" style="font-family:var(--cal)"><b>${fmt(calPick,1)}</b>${info.hs.length?info.hs.map(h=>`<div>${h.checks.includes(calPick)?'✓':calPick<t&&calPick>h.start?'✕':'○'} ${esc(h.name)}</div>`).join(''):'<div class="muted">Nothing was growing.</div>'}${ev.map(l=>`<div class="muted">${esc(l.text)}</div>`).join('')}</div>`;
+ $('filter').onchange=e=>{calFilter=e.target.value;renderCal()}}
+const RULES='<ol><li>Tap the soil to plant a seed. That seed is your habit. Plant near another and their roots join.</li><li>Every seed is a surprise, one of 160 plants. Its name stays secret until it blooms and joins your collection.</li><li>Tap a date on its calendar to punch it. Today or any earlier day since planting, in any order. The plant grows a little.</li><li>Longer goals grow bigger plants. Each goal needs that many punches.</li><li>Miss one day and it wilts. Miss two days in a row and it dies.</li><li>You start with 3 points. Every dead or abandoned plant costs 1.</li><li>The only way to earn a point is to grow a plant to full bloom.</li><li>At 0 points you are banned from Habit Garden.</li></ol>';
+function renderShed(){const g=S.habits.filter(h=>h.state==='grown').length,punches=S.habits.reduce((a,h)=>a+h.checks.length,0),b=Math.max(0,...S.habits.map(best)),sw=(k,l)=>`<div class="between" style="align-items:center;margin:8px 0"><span>${l}</span><button data-toggle="${k}" class="${S.set[k]?'on':''}" aria-pressed="${!!S.set[k]}">${S.set[k]?'On':'Off'}</button></div>`;
+ $('v-shed').innerHTML=`<h2 style="margin-bottom:10px">The shed</h2><div class="stats"><div><b>${g}</b>blooms</div><div><b>${punches}</b>punches</div><div><b>${b}</b>best streak</div><div><b>${S.points}</b>points</div><div><b>${S.strikes}</b>strikes taken</div><div><b>${S.habits.filter(h=>h.state==='growing').length}</b>growing</div></div>
+ <div class="card"><h3>Rules of the garden</h3>${RULES}</div>
+ <div class="card"><h3>Settings</h3>${sw('white','Plain white garden (off shows sky scenery)')}${sw('tags','Water-drop markers on plants')}${sw('buzz','Vibration and punch sound')}${sw('south','Southern hemisphere seasons')}<label class="f" for="roll">A new day starts at</label><select id="roll">${[0,1,2,3,4,5].map(n=>`<option value="${n}"${n===S.set.rollover?' selected':''}>0${n}:00${n===3?' (good for night habits)':''}</option>`).join('')}</select></div>
+ ${accountCard()}
+ <div class="card"><h3>Backup</h3><p class="muted">${demo?'Demo garden. Nothing here touches your real one.':'An encrypted copy of your garden. Only your login can open it.'}</p><div class="row" style="margin-top:8px"><button data-act="export">Copy backup code</button><button data-act="import">Restore from code</button></div></div>
+ <div class="card"><h3>Demo mode</h3><p class="muted" style="margin-bottom:8px">A separate practice garden with a day slider. Drag it to watch seeds grow, bloom or die.</p>${demo?'<div class="row"><button data-act="demoreset">Reset demo</button><button class="primary" data-act="demo">Leave demo</button></div>':'<button data-act="demo">Open demo garden</button>'}</div>
+ <div class="card"><h3>Journal</h3>${S.log.length?[...S.log].reverse().slice(0,25).map(l=>`<div class="muted">${fmt(l.day)} · ${esc(l.text)}</div>`).join(''):'<p class="muted">Blooms and losses will be written here.</p>'}</div>`;
+ $('roll').onchange=e=>{S.set.rollover=+e.target.value;S.lastDay=0;save();refresh()}}
+function header(){const t=today();$('sub').textContent=fmt(t,1)+' · '+SEASONS[seasonNow()].name+' · '+new Date().toTimeString().slice(0,5)+(demo?' · DEMO':'');
+ const n=Math.max(3,Math.min(5,S.points));$('points').innerHTML=Array.from({length:n},(_,i)=>`<span class="pip${i<S.points?'':' off'}"></span>`).join('')+`<span style="margin-left:4px;font-family:var(--cal)">${S.points}</span>`;
+ const d=due().length;$('badge').hidden=!d;$('badge').textContent=d;
+ const risk=due().filter(h=>missed(h)>=1).length;$('banner').innerHTML=risk?`<button class="danger" data-act="gotoday">⚠ ${risk} plant${risk>1?'s':''} will die if missed today</button>`:d?`<button data-act="gotoday">${d} habit${d>1?'s':''} to punch today →</button>`:S.habits.some(h=>h.state==='growing')?'<button data-act="gotoday">All watered for today ✓</button>':'';
+ const g=S.habits.filter(h=>h.state==='grown').length;$('hint').textContent=S.habits.length?g+' in bloom · drag to wander · tap to plant':'Tap the soil to plant a habit';$('hint').style.display=demo?'none':'';demoBar()}
+function banned(){const g=S.habits.filter(h=>h.state==='grown').length;$('over').innerHTML=`<h1 style="font-size:46px">You’re banned from Habit Garden</h1><p>Your points ran out. The garden is closed to you.</p><p class="muted">${g} plant${g===1?'':'s'} reached full bloom · ${S.habits.reduce((a,h)=>a+h.checks.length,0)} punches</p>${demo?'<button class="primary" data-act="rewind">Rewind demo to day 0</button><button data-act="demoreset">Reset demo</button><button data-act="demo">Back to my garden</button>':'<button data-lockact="out">Log out</button>'}`;$('over').classList.add('show');closeSheet()}
+function refresh(){header();if(S.banned)return banned();$('over').classList.remove('show');rebuild();if(view==='today')renderToday();if(view==='dex')renderDex();if(view==='cal')renderCal();if(view==='shed')renderShed();if(sheetState&&sheetState.id){const h=S.habits.find(h=>h.id===sheetState.id);h?detail(h.id):closeSheet()}}
+function go(v){if(!session)return;if(!demo)stop();view=v;closeSheet();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));document.querySelectorAll('.view').forEach(e=>e.classList.toggle('show',e.id==='v-'+v));refresh()}
+/* planting */
+let form=null;
+function newSeed(){const used=S.habits.map(h=>species(h.seed).form);let s;for(let i=0;i<60;i++){s=Math.random()*1e9|0;if(!used.includes(species(s).form))break}return s}
+function plantForm(px_,py_,pre){form={x:px_,y:py_,name:'',days:20,slot:'night',seed:newSeed(),...pre};ghost={x:px_,y:py_};drawForm()}
+function drawForm(){const t=tier(form.days),scroll=$('sheet').scrollTop;
+ openSheet(`<div class="between"><h2>Plant a habit</h2><button data-act="close" aria-label="Close">✕</button></div><label class="f" for="hn">I will…</label><input type="text" id="hn" maxlength="60" placeholder="brush my teeth at night" value="${esc(form.name)}"><div class="chips" style="margin-top:8px">${['Brush teeth','Drink water','Read 10 pages','Sketch a toy','Walk','Sleep on time'].map(n=>`<button data-pre="${n}">${n}</button>`).join('')}</div>
+ <label class="f" for="hd">Every day for</label><div class="chips">${[7,20,30,60,100].map(n=>`<button data-days="${n}" class="${form.days===n?'on':''}">${n} days</button>`).join('')}</div><input type="number" id="hd" min="3" max="365" inputmode="numeric" value="${form.days}" style="margin-top:8px" aria-label="Number of days, 3 to 365">
+ <label class="f">When</label><div class="chips">${SLOTS.map(s=>`<button data-slot="${s[0]}" class="${form.slot===s[0]?'on':''}">${s[1]}</button>`).join('')}</div>
+ <div class="mystery"><canvas id="pv"></canvas><div><h3>A mystery seed</h3><p class="muted">${t.name} plant. What it becomes is a surprise until the last punch.${neighbours(form).length?' Its roots will reach '+neighbours(form).slice(0,3).map(o=>'“'+esc(o.name)+'”').join(', ')+'.':''}</p></div></div>
+ <button class="primary wide" data-act="sow" style="margin-top:16px">Plant this seed</button>`,{form:true});
+ $('sheet').scrollTop=scroll;portrait($('pv'),{seed:form.seed,days:form.days},.05,0,0);
+ $('hn').oninput=e=>form.name=e.target.value;$('hd').onchange=e=>{form.days=Math.max(3,Math.min(365,Math.round(+e.target.value)||20));drawForm()}}
+function sow(){const name=form.name.trim();if(!name){toast('Give your habit a name first.');$('hn').focus();return}
+ const raw=$('hd');if(raw)form.days=Math.max(3,Math.min(365,Math.round(+raw.value)||20));
+ S.habits.push({id:'h'+Date.now().toString(36)+(Math.random()*1e4|0),name,days:form.days,slot:form.slot,kind:'odd',color:species(form.seed).key,seed:form.seed,x:Math.round(form.x),y:Math.round(form.y),start:today(),checks:[],state:'growing'});
+ addLog(today(),'Planted “'+name+'” for '+form.days+' days');save();closeSheet();go('garden');buzz(20);toast('Seed planted. Punch its card to help it sprout.')}
+/* plant details */
+function remind(h){const s=SLOTS.find(s=>s[0]===h.slot)||SLOTS[4],time=h.time||s[2],left=Math.max(1,h.days-h.checks.length),d=dt(today()+(doneToday(h)?1:0)),ymd=d.toISOString().slice(0,10).replace(/-/g,''),hm=time.replace(':','')+'00';
+ const stamp=ymd+'T'+hm,text='Habit Garden: '+h.name;
+ return{time,url:'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(text)+'&dates='+stamp+'/'+stamp+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY;COUNT='+left),
+ ics:['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Habit Garden//EN','BEGIN:VEVENT','UID:'+h.id+'@habitgarden','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+stamp,'DURATION:PT10M','RRULE:FREQ=DAILY;COUNT='+left,'SUMMARY:'+text.replace(/[\;,]/g,'\\$&').replace(/\n/g,' '),'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Water your plant','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}}
+function detail(id){const h=S.habits.find(h=>h.id===id);if(!h)return;const scroll=sheetState&&sheetState.id===id?$('sheet').scrollTop:0,r=remind(h);
+ openSheet(`<div class="between"><h2 style="overflow-wrap:anywhere">${esc(h.name)}</h2><button data-act="close" aria-label="Close">✕</button></div><div class="muted">${label(h)} · ${slotName(h.slot)} · planted ${fmt(h.start)}</div>${neighbours(h).length?'<div class="muted">Roots shared with '+neighbours(h).slice(0,3).map(o=>'“'+esc(o.name)+'”').join(', ')+'</div>':''}${status(h)}<canvas class="big" id="pd"></canvas>
+ <div class="stats"><div><b>${h.checks.length}/${h.days}</b>${stageName(h)}</div><div><b>${streak(h)}</b>streak</div><div><b>${best(h)}</b>best</div></div>${punchCard(h)}
+ ${h.state==='growing'?`<label class="f" for="rt">Daily reminder in your phone calendar</label><input type="time" id="rt" value="${r.time}"><div class="row" style="margin-top:8px"><a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">Google Calendar</a><button data-act="ics" data-id="${h.id}">Calendar file (.ics)</button></div>`:''}
+ <label class="f" for="rn">Rename</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="rn" maxlength="60" value="${esc(h.name)}"><button data-act="rename" data-id="${h.id}">Save</button></div>
+ ${h.state==='dead'?`<div class="row" style="margin-top:14px"><button data-act="again" data-id="${id}">Plant it again</button><button data-act="uproot" data-id="${id}">Compost</button></div>`:h.state==='growing'?`<button class="danger wide" style="margin-top:16px" data-act="giveup" data-id="${id}">${freeRemove(h)?'Remove seed (free today)':'Give up this habit (costs 1 point)'}</button>`:''}`,{id});
+ $('sheet').scrollTop=scroll;sheetLive=t=>portrait($('pd'),h,growth(h),wilting(h),t);sheetLive(0);
+ const rt=$('rt');if(rt)rt.onchange=()=>{h.time=rt.value||undefined;save();detail(id)}}
+function intro(){openSheet(`<h2>Welcome to Habit Garden</h2><p class="muted">Grow habits. Fill the garden.</p>${RULES}<button class="primary wide" data-act="begin">I understand the rules</button>`)}
+async function saveFile(name,data){try{if(window.claude&&claude.use){const d=await claude.use('downloads');if(d){await d.save({filename:name,data});return}}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=name;a.click()}catch(e){toast('The file was not saved. Try the Google Calendar button.')}}
+const demoDay=()=>today()-demoStart,DMAX=150;
+/* the demo lives in memory only, so nothing typed into it is ever written down */
+function storeDemo(){demoKept={S,start:demoStart,day:demoDay(),auto:demoAuto}}
+const setDemoDay=n=>{demoOffset=demoStart+n-realToday()};
+function seedDemo(){const set={...S.set};S=fresh();S.intro=true;S.set=set;demoStart=realToday();demoOffset=0;demoHist={};
+ [['Drink water',7,52,128],['Brush teeth at night',20,132,146],['Read 10 pages',45,46,46],['Sketch a toy',90,142,58]].forEach(([name,days,x_,y_],i)=>{const seed=newSeed();S.habits.push({id:'d'+i+(seed%1e6),name,days,slot:SLOTS[[1,3,2,4][i]][0],kind:'odd',color:species(seed).key,seed,x:x_,y:y_,start:demoStart,checks:[],state:'growing'})});save()}
+/* jump the demo to any day: restore the nearest earlier snapshot, then live through the days */
+function scrub(n){n=Math.max(0,Math.min(DMAX,n));const set={...S.set},now=performance.now(),before={};for(const h of S.habits)before[h.id]={from:shown(h,now),fromD:shownWilt(h,now),t0:now,dur:playing?220:520};demoHist[demoDay()]=JSON.stringify(S);const keys=Object.keys(demoHist).map(Number).sort((a,b)=>a-b),k=keys.filter(k=>k<=n).pop()??keys[0];S=clean(JSON.parse(demoHist[k]));S.set=set;setDemoDay(k);
+ for(let d=k;d<n;d++){if(demoAuto&&!S.banned)for(const h of S.habits)if(h.state==='growing'&&!doneToday(h)){h.checks.push(today());if(h.checks.length>=h.days){h.state='grown';h.end=today();S.points++;addLog(today(),'“'+h.name+'” fully bloomed. +1 point')}}
+  setDemoDay(d+1);quiet=true;settle();quiet=false;demoHist[d+1]=JSON.stringify(S)}
+ storeDemo();calMonth=null;cardMonth={};anim={};for(const h of S.habits)if(before[h.id])anim[h.id]=before[h.id];bits=[];punched=null;refresh();if(view==='garden'&&bg&&!S.banned)drawGarden(performance.now())}
+function play(dir){const same=playing&&play.dir===dir;stop();if(same)return demoBar();if(dir>0&&demoDay()>=DMAX)scrub(0);play.dir=dir;playing=setInterval(()=>{const n=demoDay()+dir;if(!demo||S.banned||n<0||n>DMAX){stop();return demoBar()}scrub(n)},230);demoBar()}
+function stop(){clearInterval(playing);playing=0}
+function demoBar(){$('demo').hidden=!demo;if(!demo)return;const n=Math.max(0,Math.min(DMAX,demoDay()));$('dday').textContent='Day '+n+' · '+fmt(today());if(document.activeElement!==$('drange'))$('drange').value=n;$('dauto').textContent='Punch daily: '+(demoAuto?'On':'Off');$('dauto').className=demoAuto?'on':'';$('dauto').setAttribute('aria-pressed',demoAuto);
+ $('dback').textContent=playing&&play.dir<0?'❚❚':'◀';$('dplay').textContent=playing&&play.dir>0?'❚❚':'▶';document.querySelectorAll('[data-season]').forEach(b=>{const on=+b.dataset.season===demoSeason;b.className=on?'on':'';b.setAttribute('aria-pressed',on)})}
+function toggleDemo(){stop();demoSeason=-1;closeSheet();cardMonth={};punched=null;if(!demo){realSaved=S;demo=true;const d=demoKept;if(d&&valid(d.S)){S=clean(d.S);demoStart=d.start;demoAuto=d.auto!==false;setDemoDay(d.day|0);demoHist={[d.day|0]:JSON.stringify(S)}}else{demoAuto=true;seedDemo()}}else{demo=false;S=realSaved;demoOffset=0}calMonth=null;calFilter='all';anim={};bits=[];settle();go('garden');home();redraw()}
+let realSaved=null;
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[data-date],[data-acc],[data-v],[data-day],[data-cal],[data-toggle],[data-days],[data-slot],[data-pre],#points,[data-lock],[data-lockact],#dauto,#dback,#dplay,[data-season],[data-dex],#exitdemo,#shade,[data-pm]');if(!el)return;const d=el.dataset;if(!session&&!d.lock)return;
+ if(el.id==='shade'){if(e.target===el&&S.intro)closeSheet();return}
+ if(el.id==='points')return toast(S.points+' point'+(S.points===1?'':'s')+' left. Grow a plant to full bloom to earn more.');
+ if(el.id==='dback')return play(-1);if(el.id==='dplay')return play(1);if(d.season!==undefined){demoSeason=+d.season;bits=[];refresh();return redraw()}if(d.dex)return dexSheet(+d.dex);if(d.lock){lockMode=d.lock;return showLock()}if(d.lockact)return d.lockact==='out'?logOut():pull();
+ if(el.id==='dauto'){demoAuto=!demoAuto;save();return demoBar()}
+ if(el.id==='exitdemo')return toggleDemo();
+ if(d.date)return tapDate(el,e);if(d.acc){openId=openId===d.acc?null:d.acc;return renderToday()}if(d.v)return go(d.v);if(d.pm){cardMonth[d.id]=+d.m+ +d.pm;return refresh()}if(d.day){calPick=+d.day;return renderCal()}if(d.cal){calMonth+=+d.cal;calPick=Date.UTC(Math.floor(calMonth/12),calMonth%12,1)/864e5;return renderCal()}
+ if(d.toggle){S.set[d.toggle]=!S.set[d.toggle];save();return refresh()}
+ if(d.days){form.days=+d.days;return drawForm()}if(d.slot){form.slot=d.slot;return drawForm()}if(d.pre){form.name=d.pre;return drawForm()}
+ const a=d.act,h=S.habits.find(h=>h.id===d.id);
+ if(a==='open')detail(d.id);else if(a==='close')closeSheet();else if(a==='sow')sow();
+ else if(a==='begin'){S.intro=true;save();closeSheet()}else if(a==='gotoday')go('today');else if(a==='goplant'){go('garden');toast('Tap anywhere on the soil.')}
+ else if(a==='uproot')uproot(d.id);
+ else if(a==='giveup'){if(freeRemove(h)||el.dataset.sure)uproot(d.id);else{el.dataset.sure=1;el.textContent=S.points<=1?'Tap again: this BANS you':'Tap again to give up (-1 point)'}}
+ else if(a==='again'){const o={x:h.x,y:h.y,name:h.name,days:h.days,slot:h.slot};S.habits=S.habits.filter(x=>x!==h);save();go('garden');plantForm(o.x,o.y,{name:o.name,days:o.days,slot:o.slot})}
+ else if(a==='rename'){const n=$('rn').value.trim();if(n){h.name=n;save();refresh();toast('Renamed.')}}
+ else if(a==='ics')saveFile('habit-reminder.ics',remind(h).ics);
+ else if(a==='export'){seal(S,session).then(env=>{const code=JSON.stringify(env);(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>toast('Backup copied. Paste it somewhere safe.')).catch(()=>openSheet(`<h3>Copy this code</h3><textarea rows="8" readonly>${esc(code)}</textarea><button class="wide" data-act="close">Done</button>`))})}
+ else if(a==='import')openSheet('<h3>Restore a backup</h3><textarea id="imp" rows="8" placeholder="Paste your backup code"></textarea><div class="row" style="margin-top:8px"><button class="primary" data-act="doimport">Restore</button><button data-act="close">Cancel</button></div>');
+ else if(a==='doimport'){(async()=>{try{let o=JSON.parse($('imp').value);if(sealed(o))o=await open_(o,session);if(!valid(o))throw 0;if(S.banned)return;S=clean(o);S.intro=true;save();closeSheet();settle();refresh();toast('Garden restored.')}catch(err){toast('That code could not be opened with this login.')}})()}
+ else if(a==='demo')toggleDemo();else if(a==='demoreset'){seedDemo();cardMonth={};go('garden')}else if(a==='rewind'){scrub(0)}});
+$('drange').addEventListener('input',e=>{stop();scrub(+e.target.value)});$('drange').addEventListener('change',e=>e.target.blur());
+function tapGarden(fx,fy){if(S.banned)return;const X=camX+fx*W,Y=camY+fy*H;
+ const near=S.habits.find(h=>Math.hypot(h.x-X,(h.y-Y)*1.8)<15);if(near)return detail(near.id);
+ const hit=S.habits.filter(h=>{const p=plants[h.id]&&plants[h.id].p;if(!p)return false;const ph=Math.max(10,p.h*ease(ramp(growth(h),.14,.8)));return Math.abs(X-h.x)<Math.max(11,ph*.2)&&Y<h.y+9&&Y>h.y-ph-26}).sort((a,b)=>Math.hypot(X-a.x,(Y-a.y)*.5)-Math.hypot(X-b.x,(Y-b.y)*.5))[0];
+ if(hit)return detail(hit.id);if(!S.set.white&&Y<horizon()+4)return toast('Seeds need soil. Tap the ground.');plantForm(X,Y)}
+const fingers=new Map();let drag=null;
+const local=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]};
+const pair=()=>{const[a,b]=[...fingers.values()],r=cv.getBoundingClientRect();return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,fx:((a[0]+b[0])/2-r.left)/r.width,fy:((a[1]+b[1])/2-r.top)/r.height}};
+cv.addEventListener('pointerdown',e=>{if(e.button>0)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}fingers.set(e.pointerId,[e.clientX,e.clientY]);if(fingers.size===1)drag={sx:e.clientX,sy:e.clientY,moved:false};else if(fingers.size===2){const p=pair();drag={moved:true,d:p.d,z:Z,fx:p.fx,fy:p.fy}}});
+cv.addEventListener('pointermove',e=>{const last=fingers.get(e.pointerId);if(!last||!drag)return;fingers.set(e.pointerId,[e.clientX,e.clientY]);const r=cv.getBoundingClientRect();
+ if(fingers.size>=2){const p=pair(),wx=camX+drag.fx*W,wy=camY+drag.fy*H;Z=Math.max(minZ(),Math.min(1.6,drag.z*p.d/drag.d));layout();camX=wx-p.fx*W;camY=wy-p.fy*H;drag.fx=p.fx;drag.fy=p.fy;clampCam();return redraw()}
+ if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<8)return;drag.moved=true;camX-=(e.clientX-last[0])/r.width*W;camY-=(e.clientY-last[1])/r.height*H;clampCam();redraw()});
+function lift(e){if(!fingers.delete(e.pointerId)||!drag)return;if(!fingers.size){const tap=!drag.moved&&e.type==='pointerup';drag=null;if(tap){const[fx,fy]=local(e);setTimeout(()=>tapGarden(fx,fy),0)}}else drag={moved:true,d:1,z:Z,fx:.5,fy:.5}}
+cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
+cv.addEventListener('wheel',e=>{e.preventDefault();const[fx,fy,r]=local(e);if(e.ctrlKey)zoomAt(Math.max(minZ(),Math.min(1.6,Z*Math.exp(-e.deltaY*.01))),fx,fy);else{camX+=e.deltaX/r.width*W;camY+=e.deltaY/r.height*H;clampCam();redraw()}},{passive:false});
+cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key];if(k){e.preventDefault();camX+=k[0];camY+=k[1];clampCam();redraw()}});
+$('fit').addEventListener('click',seeAll);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.intro)closeSheet();if(e.key==='Enter'&&e.target.id==='hn')sow()});
+let drawn=0,lastKey='';
+let cost=0;
+function frame(now){requestAnimationFrame(frame);if(document.hidden||S.banned||drag||now-drawn<Math.max(cost*3,Object.keys(anim).length||bits.length?50:130))return;drawn=now;
+ const t0=performance.now();if(sheetLive)sheetLive(now/1000);else if(view==='garden')drawGarden(now);cost=Math.min(150,performance.now()-t0)}
+function tick(){const key=today()+'/'+seasonNow();const died=settle();if(key!==lastKey||died.length){lastKey=key;if(!sheetState)refresh()}else header()}
+function startApp(who,s){session=who;S=s;demo=false;$('lock').classList.remove('show');$('over').classList.remove('show');const died=settle();lastKey=today()+'/'+seasonNow();go('garden');home();redraw();persist();
+ if(!S.intro&&!S.banned)intro();else if(died.length&&!S.banned)openSheet(`<h2>While you were away…</h2><p>${died.map(h=>esc(h.name)).join(', ')} died after two missed days.</p><p class="warn">-${died.length} point${died.length>1?'s':''}. ${S.points} left.</p><button class="primary wide" data-act="close">Back to the garden</button>`);
+ new ResizeObserver(()=>{if(view==='garden'&&!S.banned){layout();clampCam();redraw()}}).observe($('v-garden'));
+ setInterval(tick,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();pull()}});requestAnimationFrame(frame)}
+async function boot(){await findStorage();const who=await recall(),local=who&&who.id&&store.get(VKEY+who.id);
+ if(sealed(local))try{const s=clean(await open_(local,who));startApp(who,s);pull();return}catch(e){await forget()}
+ lockMode=Object.keys((()=>{try{return localStorage}catch(e){return{}}})()).some(k=>k.startsWith(VKEY))?'in':'new';showLock()}
+boot();
+
+</script>
+</body>
+</html>
