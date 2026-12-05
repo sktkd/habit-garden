@@ -633,7 +633,7 @@ function paintBg(sizes){const ox=Math.round(camX),oy=Math.round(camY);GY=horizon
  const key=[season,demoSeason,S.set.white,W,H,ox,oy,GY,S.habits.map(h=>h.id+Math.round(sizes[h.id]*160)+h.state[2]+Math.round(h.x)).join()].join();
  if(key===bgKey)return;bgKey=key;setBuf(W,H);buf.fill(0);const white=S.set.white;fog=0;fogRGB=white?[255,255,255]:rgb(theme.dark);
  const tiles=(T,Th,f)=>{for(let tx=Math.floor((ox-16)/T);tx*T<ox+W+16;tx++)for(let ty=Math.floor((oy-16)/Th);ty*Th<oy+H+16;ty++)f(tx*T-ox,ty*Th-oy,((tx*37+ty*101)%900+900)%900)};
- if(white){const fleck=['#dfe9d8','#e2e8cf','#eee0cc','#d6e4ee'][season];tiles(200,200,(bx,by,k)=>{for(let i=0;i<34;i++){const[a,b,d]=dots[i+k];rect(bx+a*200,by+b*200,1+d*3,1,fleck)}
+ if(bare){}else if(white){const fleck=['#dfe9d8','#e2e8cf','#eee0cc','#d6e4ee'][season];tiles(200,200,(bx,by,k)=>{for(let i=0;i<34;i++){const[a,b,d]=dots[i+k];rect(bx+a*200,by+b*200,1+d*3,1,fleck)}
    for(let i=40;i<52;i++){const[a,b,d]=dots[i+k],X=bx+a*200,Y=by+b*200;if(season===0){for(let q=0;q<4;q++)blade(X,Y,q*1.57+d*3,2.2+d,1.2,C.blush,{sharp:.5,sq:.6})}else if(season===1){for(let q=-1;q<=1;q++)blade(X,Y,-1.57+q*.6,3+d*3,.9,GREEN[2],{})}else if(season===2)blade(X,Y,d*6.28,5+d*3,2+d,AUT[i%4],{vein:1,sq:.55,sharp:1});else{oval(X,Y+1,5+d*6,1+d,'#dde8f1');oval(X-1,Y,3+d*3,1,'#edf3f8')}}})}
  else{const top=wx=>GY-48+Math.sin(wx/27)*8+Math.sin(wx/8)*3;
   if(GY>-4){for(let X=0;X<W;X++)rect(X,top(X+ox),1,Math.max(0,H-top(X+ox)),theme.wall[0]);
@@ -642,7 +642,7 @@ function paintBg(sizes){const ox=Math.round(camX),oy=Math.round(camY);GY=horizon
     if(season===3&&b<.45&&i%2===0)ball(X,Y-3,3+d*4,1.5+d,['#8fa6bb','#b9cddc','#e4eef5','#ffffff'])}})}
   fog=0;const so=theme.soil,g0=Math.max(0,GY);rect(0,g0,W,H-g0,so[1]);
   tiles(200,160,(bx,by,k)=>{for(let i=0;i<520;i++){const[a,b,d]=dots[i+k],X=bx+a*200,Y=by+b*160;if(Y<GY)continue;if(season===3){if(i%3===0)oval(X,Y,2+d*4,1+d,d<.35?so[0]:so[2])}else{if(i%2)oval(X,Y,1+d*2.2,d*1.6,d<.55?so[0]:so[2]);else if(season===2&&i%6===0)blade(X,Y,d*6.28,5+d*3,2+d,AUT[(i>>2)%4],{vein:1,sq:.55,sharp:1})}}})}
- ground(sizes);wildList=wild();bg=buf.slice()}
+ ground(sizes);wildList=bare?[]:wild();bg=buf.slice()}
 function paintSky(L){const SH=Math.round(H*.45),white=S.set.white,pack=(r,g,b)=>(255<<24|b<<16|g<<8|r)>>>0,day=L.h>=6&&L.h<19,f=day?(L.h-6)/13:((L.h+5)%24)/11,ox=14+f*(BW-28),oy=SH*.55-Math.sin(Math.PI*f)*SH*.42,R=day?8:7,
   mul=white?L.mul.map(v=>.55+.45*v):L.mul,seen=new Map(),stars=!white&&night>.05;
  for(let j=0;j<BH;j++){const k=clamp(j/(Math.max(90,GY)-30)),sky=white?[255,255,255]:[0,1,2].map(n=>mix(L.top[n],L.low[n],Math.round(k*9)/9)|0),skyC=pack(...sky);
@@ -685,6 +685,7 @@ function drawGarden(now){const t=now/1000;setSeason();const L=light(hourNow());n
   for(const v of e.veg)addVeg(v,X+v.dx,Y+v.dy,h.state==='grown'?1:s,h.state==='dead');
   if(seen(X,Y,110))all.push([Y,()=>{fog=0;fogRGB=air;if(s<.07)seed(X,Y,s,.9);else life(e.p,s,t,d)}])}
  all.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());fog=0;
+ if(bare)return x.putImageData(img,0,0);
  const mask=buf.slice();buf.fill(0);sky(t);const clouds=buf.slice();buf.set(mask);paintSky(L);for(let i=0;i<buf.length;i++)if(clouds[i]&&!mask[i])buf[i]=clouds[i];
  const flying=bits;bits=bits.map(b=>({...b,x:b.x-ox,y:b.y-oy}));lifeForms(t);const alive=new Set(bits.map(b=>b.t0));bits=flying.filter(b=>alive.has(b.t0));fog=0;fogRGB=[0,0,0];
  if(S.set.tags)for(const h of S.habits){const e=plants[h.id];if(!e)continue;const s=growth(h),X=Math.round(h.x)-ox,top=Math.round(h.y)-oy-Math.max(8,e.p.h*ease(ramp(s,.14,.8)))-20,Y=top+Math.sin(t*3+h.seed)*1.5;
@@ -950,6 +951,15 @@ function startApp(who,s){session=who;S=s;demo=false;$('lock').classList.remove('
  if(!S.intro&&!S.banned)intro();else if(died.length&&!S.banned)openSheet(`<h2>Oh no.</h2><p>${died.map(h=>esc(h.name)).join(', ')} didn’t make it. Two days is a long time for a plant.</p><p class="warn">−${died.length} point${died.length>1?'s':''} · ${S.points} left</p><button class="primary wide" data-act="close">Back to the garden</button>`);
  new ResizeObserver(()=>{if(view==='garden'&&!S.banned){layout();clampCam();redraw()}}).observe($('v-garden'));
  setInterval(tick,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();pull()}});requestAnimationFrame(frame)}
+/* for the home screen widget: unlocks the garden and returns only its plants, on a see-through picture.
+   It never writes back to the sheet. */
+let bare=false;
+window.gardenPicture=async(user,pass)=>{await findStorage();const[,s]=await signIn(String(user).trim().toLowerCase(),pass);S=s;demo=false;quiet=true;settle();quiet=false;
+ if(S.banned)return{banned:true};if(!S.habits.length)return{empty:true};
+ bare=true;S.set.white=true;S.set.tags=false;anim={};bits=[];ghost=null;rebuild();const[L,R,T,B]=bounds();Z=1;W=Math.ceil(R-L);H=Math.ceil(B-T);cv.width=W;cv.height=H;camX=L;camY=T;bgKey='';drawGarden(0);
+ const d=x.getImageData(0,0,W,H).data;let l=W,r=0,t=H,b=0;for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(d[(j*W+i)*4+3]){l=Math.min(l,i);r=Math.max(r,i);t=Math.min(t,j);b=Math.max(b,j)}
+ const w=r-l+1,h=b-t+1,k=Math.max(1,Math.min(6,Math.floor(1100/Math.max(w,h)))),out=document.createElement('canvas');out.width=(w+4)*k;out.height=(h+4)*k;const o=out.getContext('2d');o.imageSmoothingEnabled=false;o.drawImage(cv,l,t,w,h,2*k,2*k,w*k,h*k);
+ return{png:out.toDataURL('image/png').split(',')[1]}};
 async function boot(){await findStorage();const who=await recall(),local=who&&who.id&&store.get(VKEY+who.id);
  if(sealed(local))try{const s=clean(await open_(local,who));startApp(who,s);pull();return}catch(e){await forget()}
  lockMode=Object.keys((()=>{try{return localStorage}catch(e){return{}}})()).some(k=>k.startsWith(VKEY))?'in':'new';showLock()}
