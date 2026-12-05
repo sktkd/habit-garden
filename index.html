@@ -54,12 +54,13 @@ header{position:relative;z-index:1}
 #fit[hidden]{display:none}
 #v-garden:has(#hint[style*="none"]) #fit{bottom:10px}
 #hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#fffffff0;color:#767676;border:1px solid #e9e9e9;border-radius:30px;padding:6px 14px;font-size:11px;white-space:nowrap;pointer-events:none}
-nav{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px 6px calc(5px + env(safe-area-inset-bottom))}
+nav{position:relative;z-index:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:5px 3px calc(5px + env(safe-area-inset-bottom))}
 nav button{border:0;background:none;padding:6px 0 9px;min-width:0;font-size:10px;color:var(--dim);min-height:46px;position:relative}
 nav button.sel{color:var(--ink);font-weight:700}
 nav button.sel::after{content:'';position:absolute;left:50%;bottom:1px;width:18px;height:2px;margin-left:-9px;background:var(--ink)}
-nav b{display:block;font:400 17px/1.15 var(--head);color:inherit;white-space:nowrap}
-#badge{position:absolute;top:0;right:6px;background:var(--red);color:#fff;border-radius:20px;font:700 10px/16px var(--cal);min-width:16px;padding:0 4px}
+nav b{display:block;font:400 clamp(13px,3.9vw,16px)/1.15 var(--head);color:inherit;white-space:nowrap}
+nav [hidden]{display:none}
+#badge,#hbadge{position:absolute;top:0;right:6px;background:var(--red);color:#fff;border-radius:20px;font:700 10px/16px var(--cal);min-width:16px;padding:0 4px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:12px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .between{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -113,6 +114,18 @@ button.date.off{color:#c9c9c9}
 #demo .seasons button{font-size:10.5px;padding:2px 0;border-radius:30px;min-height:30px}
 #demo .seasons button.on,#demo button.on{background:var(--ink);color:#fff}
 #demo:not([hidden])~#toast{bottom:160px}
+#vbar{position:absolute;left:10px;right:10px;top:6px;display:flex;gap:10px;align-items:center;background:#ffffffee;border:1px solid var(--line);border-radius:14px;padding:8px}
+#vbar[hidden]{display:none}#vbar>div{min-width:0}#vbar h2{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vbar button{flex:none}
+#v-garden.visiting #banner,#v-garden.visiting #hint{display:none!important}
+#v-garden.visiting #fit{bottom:10px}
+.nb{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.nb .go{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;background:none;border-radius:0;padding:10px 0;overflow-wrap:anywhere}
+.nb .star{flex:none;width:44px;padding:0;border:0;background:none;font-size:20px;color:var(--dim)}.nb .star.is{color:var(--gold)}
+.lane{margin-top:14px}
+.gate .row{flex-wrap:nowrap}.gate button{padding:8px 10px;font-size:12px;white-space:nowrap}
+.signs{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px}
+.signs button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;overflow-wrap:anywhere}
+.board{margin:12px 0 14px;padding:22px 16px;text-align:center;font:400 25px/1.25 var(--head);color:#3b2413;background:#e9c791;border:4px solid #6b4526;border-radius:8px;overflow-wrap:anywhere;white-space:pre-wrap}
 .bar{height:6px;background:var(--line);border-radius:6px;margin-bottom:14px;overflow:hidden}.bar div{height:100%;background:var(--green)}
 .mine{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .mine button{display:flex;flex-direction:column;align-items:center;padding:6px 6px 9px;border-radius:12px;min-width:0}
@@ -192,11 +205,12 @@ a.btn{display:inline-block;padding:10px 12px;border:1.5px solid var(--line);bord
 <div id="wash" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <header><div><h1>HabitGarden</h1><div id="sub"></div></div><button id="points" aria-label="Points"></button></header>
 <main>
-<section class="view show" id="v-garden"><canvas id="cv" tabindex="0" aria-label="Your garden. Drag to move around, tap to plant a habit."></canvas><div id="banner"></div><button id="fit" hidden></button><div id="hint"></div></section>
+<section class="view show" id="v-garden"><canvas id="cv" tabindex="0" aria-label="Your garden. Drag to move around, tap to plant a habit."></canvas><div id="banner"></div><div id="vbar" hidden><button data-hood="home">← back</button><div><h2 id="vname"></h2><p class="muted">tap the soil to leave a sign</p></div></div><button id="fit" hidden></button><div id="hint"></div></section>
 <section class="view" id="v-today"></section>
 <section class="view" id="v-dex"></section>
 <section class="view" id="v-cal"></section>
 <section class="view" id="v-shed"></section>
+<section class="view" id="v-hood"></section>
 </main>
 <div id="demo" hidden><div class="drow"><b id="dday"></b><button id="dback" aria-label="Play in reverse">◀&#xFE0E;</button><input type="range" id="drange" min="0" max="150" step="1" value="0" aria-label="Demo day"><button id="dplay" aria-label="Play forward">▶&#xFE0E;</button><button id="exitdemo" aria-label="Exit demo">✕</button></div><div class="seasons" role="group" aria-label="Season"><button data-season="-1">Auto</button><button data-season="0">Spring</button><button data-season="1">Summer</button><button data-season="2">Autumn</button><button data-season="3">Winter</button><button id="dauto"></button></div></div>
 <nav>
@@ -204,6 +218,7 @@ a.btn{display:inline-block;padding:10px 12px;border:1.5px solid var(--line);bord
 <button data-v="today"><b>Today</b><span id="badge" hidden></span></button>
 <button data-v="dex"><b>Plants</b></button>
 <button data-v="cal"><b>Calendar</b></button>
+<button data-v="hood" hidden><b>Friends</b><span id="hbadge" class="dot" hidden></span></button>
 <button data-v="shed"><b>Shed</b></button>
 </nav>
 <div id="shade"><div id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -582,7 +597,7 @@ let aspect=1.65;
 const tall=h=>heightFor(h.days)*1.1;
 const homeH=()=>Math.max(200,Math.min(420,Math.round(200*aspect)));
 function bounds(){const hs=S.habits;if(!hs.length){const h1=homeH();return[0,200,-Math.round(h1*.45),h1-Math.round(h1*.45)]}
- let L=1e9,R=-1e9,T=1e9,B=-1e9;for(const h of hs){const side=Math.max(48,tall(h)*.62);L=Math.min(L,h.x-side-14);R=Math.max(R,h.x+side+14);T=Math.min(T,h.y-tall(h)-44);B=Math.max(B,h.y+48)}return[L,R,T,B]}
+ let L=1e9,R=-1e9,T=1e9,B=-1e9;for(const h of hs){const side=Math.max(48,tall(h)*.62);L=Math.min(L,h.x-side-14);R=Math.max(R,h.x+side+14);T=Math.min(T,h.y-tall(h)-44);B=Math.max(B,h.y+48)}for(const g of signsHere()){L=Math.min(L,g.x-30);R=Math.max(R,g.x+30);T=Math.min(T,g.y-60);B=Math.max(B,g.y+30)}return[L,R,T,B]}
 const between=(v,a,b)=>Math.max(Math.min(a,b),Math.min(Math.max(a,b),v));
 function fitZ(){const[L,R,T,B]=bounds();return Math.min(200/(R-L),200*aspect/(B-T))}
 const minZ=()=>Math.max(.34,Math.min(1,fitZ()));
@@ -592,7 +607,7 @@ const horizon=()=>Math.round(Math.min(0,...S.habits.map(h=>h.y-34)));
 function centre(){const[L,R,T,B]=bounds();if(!S.habits.length){camX=100-W/2;camY=T}else{camX=(L+R-W)/2;camY=(T+B-H)/2}clampCam()}
 function home(){if(demo){Z=.66;layout();const[,,T,B]=bounds();camX=290-W/2;camY=(T+B-H)/2;return clampCam()}Z=1;layout();const h1=homeH();camX=100-W/2;camY=-Math.round(h1*.45);clampCam()}
 function seeAll(){if(Z>minZ()+.02){Z=minZ();layout();centre()}else{const c=[camX+W/2,camY+H/2];Z=Math.max(1,minZ());layout();camX=c[0]-W/2;camY=c[1]-H/2;clampCam()}redraw()}
-function redraw(){if(view==='garden'&&!S.banned)drawGarden(performance.now());viewBar()}
+function redraw(){if(view==='visit'&&visit)return away(()=>{layout();clampCam();drawGarden(performance.now());viewBar()});if(view==='garden'&&!S.banned)drawGarden(performance.now());viewBar()}
 function viewBar(){const[L,R,T,B]=bounds(),big=fitZ()<.995,b=$('fit');b.hidden=!big;b.textContent=Z>minZ()+.02?'see it all':'zoom in'}
 function zoomAt(z,fx,fy){const wx=camX+fx*W,wy=camY+fy*H;Z=z;layout();camX=wx-fx*W;camY=wy-fy*H;clampCam();redraw()}
 
@@ -709,6 +724,7 @@ function drawGarden(now){const t=now/1000;setSeason();const L=light(hourNow());n
  for(const h of S.habits){const e=plants[h.id];if(!e)continue;const d=wilts[h.id],s=sizes[h.id],X=Math.round(h.x)-ox,Y=Math.round(h.y)-oy;e.p.x=X;e.p.y=Y;
   for(const v of e.veg)addVeg(v,X+v.dx,Y+v.dy,h.state==='grown'?1:s,h.state==='dead');
   if(seen(X,Y,110))all.push([Y,()=>{fog=0;fogRGB=air;if(s<.07)seed(X,Y,s,.9);else life(e.p,s,t,d)}])}
+ for(const g of signsHere()){const X=Math.round(g.x)-ox,Y=Math.round(g.y)-oy;if(seen(X,Y,30))all.push([Y,()=>signpost(X,Y,g)])}
  all.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());fog=0;
  if(bare){if(bareU!==null)widgetLife(bareU);return x.putImageData(img,0,0)}
  const mask=buf.slice();buf.fill(0);sky(t);const clouds=buf.slice();buf.set(mask);paintSky(L);for(let i=0;i<buf.length;i++)if(clouds[i]&&!mask[i])buf[i]=clouds[i];
@@ -761,7 +777,7 @@ const realState=()=>demo?realSaved:S;
 const newer=(r,l)=>(r.banned&&!l.banned)||(r.banned===l.banned&&(!l.habits.length&&r.habits.length>0||r.updated>l.updated&&(r.habits.length>0||!l.habits.length)));
 
 /* writes are queued so an older garden can never land after a newer one */
-function persist(){if(!session)return writeChain;widgetSoon();const who=session;writeChain=writeChain.then(async()=>{if(session!==who)return;saveOK=store.put(VKEY+who.id,await seal(realState(),who))}).catch(()=>{saveOK=false});pushLater();return writeChain}
+function persist(){if(!session||inside)return writeChain;widgetSoon();publishSoon();const who=session;writeChain=writeChain.then(async()=>{if(session!==who)return;saveOK=store.put(VKEY+who.id,await seal(realState(),who))}).catch(()=>{saveOK=false});pushLater();return writeChain}
 function pushLater(){if(!remote||!session)return;clearTimeout(pushTimer);pushTimer=setTimeout(push,900)}
 function note(state,err){syncState=state;syncError=err||'';const e=$('syncnote');if(e)e.textContent=storageText()}
 async function push(){if(!remote||!session)return;if(pushing){pushAgain=true;return}pushing=true;const who=session;note('busy');
@@ -829,7 +845,7 @@ function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');cle
 function buzz(p){if(S.set.buzz)try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 let sheetLive=null,sheetState=null;
 function openSheet(html,state){$('sheet').innerHTML=html;$('shade').classList.add('show');tint(true);$('sheet').scrollTop=0;sheetState=state||null;sheetLive=null}
-function closeSheet(){$('shade').classList.remove('show');if(session)tint();sheetLive=null;sheetState=null;ghost=null}
+function closeSheet(){$('shade').classList.remove('show');if(session)tint();sheetLive=null;sheetState=null;ghost=null;if(visit)visit.draft=null}
 const slotName=k=>(SLOTS.find(s=>s[0]===k)||SLOTS[4])[1];
 function status(h){if(h.state==='dead')return`<span class="warn">Didn’t make it · ${fmt(h.end)}</span>`;if(h.state==='grown')return`<span class="ok">Bloomed ${fmt(h.end)}</span>`;if(doneToday(h))return'<span class="ok">Done today ✓</span>';return missed(h)>=1?'<span class="warn">Thirsty! Skip today and it dies.</span>':''}
 const monthOf=n=>{const d=dt(n);return d.getUTCFullYear()*12+d.getUTCMonth()};
@@ -878,8 +894,8 @@ function header(){const t=today();tint($('shade').classList.contains('show'));$(
  const risk=due().filter(h=>missed(h)>=1).length;$('banner').innerHTML=risk?`<button class="danger" data-act="gotoday">${risk} thirsty plant${risk>1?'s':''}!</button>`:d?`<button data-act="gotoday">${d} to punch →</button>`:'';
  $('hint').textContent='tap the soil to plant ✿';$('hint').style.display=demo||S.habits.length?'none':'';demoBar()}
 function banned(){const g=S.habits.filter(h=>h.state==='grown').length;$('over').innerHTML=`<h1 style="font-size:46px">You’re banned.</h1><p>Out of points. The garden gate is shut.</p><p class="muted">${g} bloomed · ${S.habits.reduce((a,h)=>a+h.checks.length,0)} punches</p>${demo?'<button class="primary" data-act="rewind">Rewind demo to day 0</button><button data-act="demoreset">Reset demo</button><button data-act="demo">Back to my garden</button>':'<button data-lockact="out">Log out</button>'}`;$('over').classList.add('show');closeSheet()}
-function refresh(){header();if(S.banned)return banned();$('over').classList.remove('show');rebuild();if(view==='today')renderToday();if(view==='dex')renderDex();if(view==='cal')renderCal();if(view==='shed')renderShed();if(sheetState&&sheetState.id){const h=S.habits.find(h=>h.id===sheetState.id);h?detail(h.id):closeSheet()}}
-function go(v){if(!session)return;if(!demo)stop();view=v;closeSheet();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));document.querySelectorAll('.view').forEach(e=>e.classList.toggle('show',e.id==='v-'+v));refresh()}
+function refresh(){header();if(S.banned)return banned();$('over').classList.remove('show');rebuild();if(view==='today')renderToday();if(view==='dex')renderDex();if(view==='cal')renderCal();if(view==='shed')renderShed();if(view==='hood')renderHood();if(view==='visit')redraw();if(sheetState&&sheetState.id){const h=S.habits.find(h=>h.id===sheetState.id);h?detail(h.id):closeSheet()}}
+function go(v){if(!session)return;if(!demo)stop();view=v;if(v!=='visit')visit=null;closeSheet();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('sel',b.dataset.v===(v==='visit'?'hood':v)));document.querySelectorAll('.view').forEach(e=>e.classList.toggle('show',e.id==='v-'+(v==='visit'?'garden':v)));$('v-garden').classList.toggle('visiting',v==='visit');$('vbar').hidden=v!=='visit';refresh();if(v==='hood')mailLoad()}
 /* planting */
 let form=null;
 function newSeed(){const used=S.habits.map(h=>species(h.seed).form);let s;for(let i=0;i<60;i++){s=Math.random()*1e9|0;if(!used.includes(species(s).form))break}return s}
@@ -928,7 +944,7 @@ function demoBar(){$('demo').hidden=!demo;if(!demo)return;const n=Math.max(0,Mat
  $('dback').textContent=playing&&play.dir<0?'❚❚':'◀\uFE0E';$('dplay').textContent=playing&&play.dir>0?'❚❚':'▶\uFE0E';document.querySelectorAll('[data-season]').forEach(b=>{const on=+b.dataset.season===demoSeason;b.className=on?'on':'';b.setAttribute('aria-pressed',on)})}
 function toggleDemo(){stop();demoSeason=-1;closeSheet();cardMonth={};punched=null;if(!demo){realSaved=S;demo=true;const d=demoKept;if(d&&valid(d.S)){S=clean(d.S);demoStart=d.start;demoAuto=d.auto!==false;setDemoDay(d.day|0);demoHist={[d.day|0]:JSON.stringify(S)}}else{demoAuto=true;seedDemo()}}else{demo=false;S=realSaved;demoOffset=0}calMonth=null;calFilter='all';anim={};bits=[];settle();go('garden');home();redraw()}
 let realSaved=null;
-document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[data-date],[data-acc],[data-v],[data-day],[data-cal],[data-toggle],[data-days],[data-slot],[data-pre],#points,[data-lock],[data-lockact],#dauto,#dback,#dplay,[data-season],[data-dex],#exitdemo,#shade,[data-pm]');if(!el)return;const d=el.dataset;if(!session&&!d.lock)return;
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[data-date],[data-acc],[data-v],[data-day],[data-cal],[data-toggle],[data-days],[data-slot],[data-pre],#points,[data-lock],[data-lockact],#dauto,#dback,#dplay,[data-season],[data-dex],#exitdemo,#shade,[data-pm],[data-hood],[data-say]');if(!el)return;const d=el.dataset;if(!session&&!d.lock)return;if(d.hood)return hoodAct(d,el);if(d.say){$('sgtext').value=d.say;return}
  if(el.id==='shade'){if(e.target===el&&S.intro)closeSheet();return}
  if(el.id==='points')return toast(S.points+' point'+(S.points===1?'':'s')+' left. Bloom a plant to win more.');
  if(el.id==='dback')return play(-1);if(el.id==='dplay')return play(1);if(d.season!==undefined){demoSeason=+d.season;bits=[];refresh();return redraw()}if(d.dex)return dexSheet(+d.dex);if(d.lock){lockMode=d.lock;return showLock()}if(d.lockact)return d.lockact==='out'?logOut():pull();
@@ -950,31 +966,31 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[dat
  else if(a==='doimport'){(async()=>{try{let o=JSON.parse($('imp').value);if(sealed(o))o=await open_(o,session);if(!valid(o))throw 0;if(S.banned)return;S=clean(o);S.intro=true;save();closeSheet();settle();refresh();toast('Your garden’s back.')}catch(err){toast('That code doesn’t fit this login.')}})()}
  else if(a==='demo')toggleDemo();else if(a==='demoreset'){seedDemo();cardMonth={};go('garden');home();redraw()}else if(a==='rewind'){scrub(0)}});
 $('drange').addEventListener('input',e=>{stop();scrub(+e.target.value)});$('drange').addEventListener('change',e=>e.target.blur());
-function tapGarden(fx,fy){if(S.banned)return;const X=camX+fx*W,Y=camY+fy*H;
+function tapGarden(fx,fy){if(S.banned)return;if(view==='visit')return visit&&away(()=>visitTap(fx,fy));const X=camX+fx*W,Y=camY+fy*H,sg=signAt(X,Y);if(sg)return readSign(sg);
  const near=S.habits.find(h=>Math.hypot(h.x-X,(h.y-Y)*1.8)<15);if(near)return detail(near.id);
  const hit=S.habits.filter(h=>{const p=plants[h.id]&&plants[h.id].p;if(!p)return false;const ph=Math.max(10,p.h*ease(ramp(growth(h),.14,.8)));return Math.abs(X-h.x)<Math.max(11,ph*.2)&&Y<h.y+9&&Y>h.y-ph-26}).sort((a,b)=>Math.hypot(X-a.x,(Y-a.y)*.5)-Math.hypot(X-b.x,(Y-b.y)*.5))[0];
  if(hit)return detail(hit.id);if(!S.set.white&&Y<horizon()+4)return toast('Seeds like soil. Tap the ground.');plantForm(X,Y)}
 const fingers=new Map();let drag=null;
 const local=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]};
 const pair=()=>{const[a,b]=[...fingers.values()],r=cv.getBoundingClientRect();return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,fx:((a[0]+b[0])/2-r.left)/r.width,fy:((a[1]+b[1])/2-r.top)/r.height}};
-cv.addEventListener('pointerdown',e=>{if(e.button>0)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}fingers.set(e.pointerId,[e.clientX,e.clientY]);if(fingers.size===1)drag={sx:e.clientX,sy:e.clientY,moved:false};else if(fingers.size===2){const p=pair();drag={moved:true,d:p.d,z:Z,fx:p.fx,fy:p.fy}}});
-cv.addEventListener('pointermove',e=>{const last=fingers.get(e.pointerId);if(!last||!drag)return;fingers.set(e.pointerId,[e.clientX,e.clientY]);const r=cv.getBoundingClientRect();
+cv.addEventListener('pointerdown',e=>here(()=>{if(e.button>0)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}fingers.set(e.pointerId,[e.clientX,e.clientY]);if(fingers.size===1)drag={sx:e.clientX,sy:e.clientY,moved:false};else if(fingers.size===2){const p=pair();drag={moved:true,d:p.d,z:Z,fx:p.fx,fy:p.fy}}}));
+cv.addEventListener('pointermove',e=>here(()=>{const last=fingers.get(e.pointerId);if(!last||!drag)return;fingers.set(e.pointerId,[e.clientX,e.clientY]);const r=cv.getBoundingClientRect();
  if(fingers.size>=2){const p=pair(),wx=camX+drag.fx*W,wy=camY+drag.fy*H;Z=Math.max(minZ(),Math.min(1.6,drag.z*p.d/drag.d));layout();camX=wx-p.fx*W;camY=wy-p.fy*H;drag.fx=p.fx;drag.fy=p.fy;clampCam();return redraw()}
- if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<8)return;drag.moved=true;camX-=(e.clientX-last[0])/r.width*W;camY-=(e.clientY-last[1])/r.height*H;clampCam();redraw()});
-function lift(e){if(!fingers.delete(e.pointerId)||!drag)return;if(!fingers.size){const tap=!drag.moved&&e.type==='pointerup';drag=null;if(tap){const[fx,fy]=local(e);setTimeout(()=>tapGarden(fx,fy),0)}}else drag={moved:true,d:1,z:Z,fx:.5,fy:.5}}
+ if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<8)return;drag.moved=true;camX-=(e.clientX-last[0])/r.width*W;camY-=(e.clientY-last[1])/r.height*H;clampCam();redraw()}));
+function lift(e){here(()=>{if(!fingers.delete(e.pointerId)||!drag)return;if(!fingers.size){const tap=!drag.moved&&e.type==='pointerup';drag=null;if(tap){const[fx,fy]=local(e);setTimeout(()=>tapGarden(fx,fy),0)}}else drag={moved:true,d:1,z:Z,fx:.5,fy:.5}})}
 cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
-cv.addEventListener('wheel',e=>{e.preventDefault();const[fx,fy,r]=local(e);if(e.ctrlKey)zoomAt(Math.max(minZ(),Math.min(1.6,Z*Math.exp(-e.deltaY*.01))),fx,fy);else{camX+=e.deltaX/r.width*W;camY+=e.deltaY/r.height*H;clampCam();redraw()}},{passive:false});
-cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key];if(k){e.preventDefault();camX+=k[0];camY+=k[1];clampCam();redraw()}});
-$('fit').addEventListener('click',seeAll);
+cv.addEventListener('wheel',e=>here(()=>{e.preventDefault();const[fx,fy,r]=local(e);if(e.ctrlKey)zoomAt(Math.max(minZ(),Math.min(1.6,Z*Math.exp(-e.deltaY*.01))),fx,fy);else{camX+=e.deltaX/r.width*W;camY+=e.deltaY/r.height*H;clampCam();redraw()}}),{passive:false});
+cv.addEventListener('keydown',e=>here(()=>{const k={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key];if(k){e.preventDefault();camX+=k[0];camY+=k[1];clampCam();redraw()}}));
+$('fit').addEventListener('click',()=>here(seeAll));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.intro)closeSheet();if(e.key==='Enter'&&e.target.id==='hn')sow()});
 let drawn=0,lastKey='';
 let cost=0;
 function frame(now){requestAnimationFrame(frame);if(document.hidden||S.banned||drag||now-drawn<Math.max(cost*3,Object.keys(anim).length||bits.length?50:130))return;drawn=now;
- const t0=performance.now();if(sheetLive)sheetLive(now/1000);else if(view==='garden')drawGarden(now);cost=Math.min(150,performance.now()-t0)}
+ const t0=performance.now();if(sheetLive)sheetLive(now/1000);else if(view==='garden')drawGarden(now);else if(view==='visit'&&visit)away(()=>drawGarden(now));cost=Math.min(150,performance.now()-t0)}
 function tick(){const key=today()+'/'+seasonNow();const died=settle();if(key!==lastKey||died.length){lastKey=key;if(!sheetState)refresh()}else header()}
-function startApp(who,s){session=who;S=s;setTimeout(widgetSoon);demo=false;$('lock').classList.remove('show');$('over').classList.remove('show');const died=settle();lastKey=today()+'/'+seasonNow();go('garden');home();redraw();persist();
+function startApp(who,s){session=who;S=s;setTimeout(widgetSoon);document.querySelector('nav [data-v=hood]').hidden=remoteKind!=='sheet';setTimeout(mailLoad,600);demo=false;$('lock').classList.remove('show');$('over').classList.remove('show');const died=settle();lastKey=today()+'/'+seasonNow();go('garden');home();redraw();persist();
  if(!S.intro&&!S.banned)intro();else if(died.length&&!S.banned)openSheet(`<h2>Oh no.</h2><p>${died.map(h=>esc(h.name)).join(', ')} didn’t make it. Two days is a long time for a plant.</p><p class="warn">−${died.length} point${died.length>1?'s':''} · ${S.points} left</p><button class="primary wide" data-act="close">Back to the garden</button>`);
- new ResizeObserver(()=>{if(view==='garden'&&!S.banned){layout();clampCam();redraw()}}).observe($('v-garden'));
+ new ResizeObserver(()=>{if((view==='garden'||view==='visit')&&!S.banned)here(()=>{layout();clampCam();redraw()})}).observe($('v-garden'));
  setInterval(tick,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();pull()}});requestAnimationFrame(frame)}
 /* ---------- widgets: the garden alone, packed to fit the widget so the plants stay big ---------- */
 let bare=false,bareU=null;
@@ -1018,6 +1034,86 @@ async function sendLoops(){const run=++loopRun,app=iphone(),sizes=window.HABIT_W
   app.postMessage({size:name,frames})}
  loopSent=now}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session)widgetSoon()});
+/* ---------- friends: visiting gardens and leaving signs. Only plant shapes, a garden name and signs are shared ---------- */
+let visit=null,inside=false,mail={loaded:false,me:null,gardens:[],signs:[],error:''},sentSnap='',pubTimer=0,mailAsk=0;
+const social=()=>remoteKind==='sheet'&&!!session;
+const circle=()=>{const s=realState(),h=s.hood||{};return s.hood={friends:Array.isArray(h.friends)?h.friends:[],seen:Array.isArray(h.seen)?h.seen:[]}};
+const unread=()=>demo||!mail.me?[]:mail.signs.filter(g=>!((realState().hood||{}).seen||[]).includes(g.sid));
+function signsHere(){if(bare)return[];if(inside)return visit.draft?[...visit.signs,visit.draft]:visit.signs;return demo||!mail.me?[]:mail.signs}
+const signAt=(X,Y)=>[...signsHere()].reverse().find(g=>Math.abs(X-g.x)<14&&Y>g.y-27&&Y<g.y+6);
+/* a friend's garden is drawn by lending it the canvas for one synchronous moment, then handing everything back */
+function away(fn){if(!visit||inside)return fn();const mine={S,W,H,Z,camX,camY,anim,bits,ghost,plants,links,wildList,bg,bgKey};
+ ({S,W,H,Z,camX,camY,anim,bits,ghost,plants,links,wildList,bg,bgKey}=visit.ctx);inside=true;
+ try{return fn()}finally{inside=false;visit.ctx={S,W,H,Z,camX,camY,anim,bits,ghost,plants,links,wildList,bg,bgKey};({S,W,H,Z,camX,camY,anim,bits,ghost,plants,links,wildList,bg,bgKey}=mine)}}
+const here=fn=>view==='visit'&&visit?away(fn):fn();
+function signpost(X,Y,g){fog=0;oval(X,Y+1,7,1,'#8a6446');rect(X-1,Y-9,3,11,'#5b3a22');rect(X,Y-9,1,11,'#8a5a34');
+ rect(X-11,Y-23,23,15,'#4a2f1b');rect(X-10,Y-22,21,13,'#c99a63');rect(X-10,Y-22,21,2,'#e6c08a');rect(X-10,Y-11,21,2,'#a97c4b');
+ rect(X-7,Y-18,15,1,'#6b4526');rect(X-7,Y-15,11,1,'#6b4526');rect(X-7,Y-13,13,1,'#6b4526');
+ if(g.mine){for(const[u,v]of[[0,-2],[0,2],[-2,0],[2,0]])ball(X+10+u,Y-23+v,1.6,1.6,['#8e2f4f','#f27a9b','#f27a9b','#ffb3c4']);ball(X+10,Y-23,1.3,1.3,['#e08a1e','#ffc94a','#ffc94a','#fff3c4'])}
+ if(!inside&&!((realState().hood||{}).seen||[]).includes(g.sid)){const t=performance.now()/1000;ball(X+11,Y-25+Math.sin(t*4)*1.5,3.2,3.2,['#6e140c','#b3281c','#e04a34','#ff9a84'])}}
+const call=(what,body)=>sheetCall({action:'hood.'+what,id:session.id,auth:session.auth,...body});
+const plain=e=>/Unknown request/.test(e.message)?'Friends isn’t switched on in the sheet yet.':e.message||'Something went wrong.';
+/* what visitors get: no names, no dates, no calendar */
+const snapshot=()=>realState().habits.slice(-120).map(h=>({s:h.seed,d:h.days,n:Math.min(h.days,h.checks.length),st:h.state==='grown'?1:h.state==='dead'?2:0,w:h.state==='growing'&&missed(h)>=1?1:0,x:Math.round(h.x),y:Math.round(h.y)}));
+function publishSoon(){if(!social()||!mail.me||demo)return;clearTimeout(pubTimer);pubTimer=setTimeout(publish,2500)}
+async function publish(){if(!social()||!mail.me||demo)return;const name=mail.me.name,list=snapshot(),now=JSON.stringify([name,list]);if(now===sentSnap)return;try{await call('open',{name,plants:list});sentSnap=now}catch(e){}}
+async function mailLoad(){if(!social()||demo)return;const who=session,run=++mailAsk,before=new Set(mail.signs.map(g=>g.sid));
+ try{const r=await call('list');if(session!==who||run!==mailAsk)return;mail={loaded:true,me:r.me,gardens:r.gardens||[],signs:r.signs||[],error:''};publishSoon();
+  if(unread().some(g=>!before.has(g.sid)))toast('Someone left a sign in your garden ✿')}
+ catch(e){if(session!==who||run!==mailAsk)return;mail={...mail,loaded:true,error:plain(e)}}
+ mailShow()}
+function mailShow(){const n=unread().length,b=$('hbadge');b.hidden=!n;b.textContent=n;if(view==='hood'&&!(document.activeElement&&document.activeElement.id==='gname'))renderHood();if(view==='garden'&&!S.banned&&bg){clampCam();redraw()}}
+function gardenRow(g,star){return`<div class="nb"><button class="go" data-hood="visit" data-pid="${esc(g.pid)}"><span class="accname">${esc(g.name)}</span><span class="muted">${g.plants|0} plant${g.plants===1?'':'s'} · ${g.blooms|0} bloom${g.blooms===1?'':'s'}</span></button><button class="star${star?' is':''}" data-hood="star" data-pid="${esc(g.pid)}" aria-pressed="${star}" aria-label="${star?'Remove from':'Add to'} friends">${star?'★':'☆'}</button></div>`}
+function renderHood(){const v=$('v-hood'),typed=$('gname')?$('gname').value:'',head='<h2 style="margin-bottom:10px">Friends</h2>';
+ if(demo)return v.innerHTML=head+'<div class="empty">You’re in the demo. Leave it to visit real gardens.</div>';
+ if(!mail.loaded)return v.innerHTML=head+'<div class="empty">Walking down the lane…</div>';
+ const oops=mail.error?`<div class="empty" style="margin-bottom:12px">${esc(mail.error)}<br><button data-hood="reload" style="margin-top:10px">Try again</button></div>`:'';
+ if(!mail.me)return v.innerHTML=head+(oops||`<div class="card"><h3>Open your garden gate</h3><p class="muted" style="margin:6px 0">Pick a garden name. Then you can visit others, and they can visit you.</p><input type="text" id="gname" maxlength="20" placeholder="mossy corner" autocomplete="off" value="${esc(typed)}"><button class="primary wide" data-hood="open" style="margin-top:10px">Open my gate</button><p class="muted" style="margin-top:10px"><b>Visitors see:</b> your garden name, your plants and your signs. <b>Never:</b> habit names, calendars or your login. This shared part is not encrypted, so whoever owns the sheet can read it.</p></div>`);
+ const f=circle().friends,mates=mail.gardens.filter(g=>f.includes(g.pid)),rest=mail.gardens.filter(g=>!f.includes(g.pid)),fresh_=new Set(unread().map(g=>g.sid));
+ v.innerHTML=head+oops+`<div class="card me gate"><div><p>gate open as <b>${esc(mail.me.name)}</b></p><p class="muted">${mail.signs.length} sign${mail.signs.length===1?'':'s'} in your garden</p></div><div class="row"><button data-hood="reload" aria-label="Refresh">↻</button><button data-hood="close">Close gate</button></div></div>
+ ${mail.signs.length?`<h3>Signs for you</h3><div class="signs">${[...mail.signs].sort((a,b)=>b.at-a.at).map(g=>`<button data-hood="read" data-sid="${esc(g.sid)}"><b>${esc(g.from)}${fresh_.has(g.sid)?' <span class="warn">new</span>':''}</b><span class="muted">${esc(g.text)}</span></button>`).join('')}</div>`:''}
+ ${mates.length?'<h3 class="lane">Friends</h3>'+mates.map(g=>gardenRow(g,true)).join(''):''}
+ <h3 class="lane">Neighbours</h3>${rest.length?rest.map(g=>gardenRow(g,false)).join(''):`<div class="empty">${mates.length?'Everyone here is already a friend.':'No other gates are open yet. Ask a friend to open theirs.'}</div>`}`}
+const clampInt=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v)||0));
+function theirGarden(list){const t=today(),set={...realState().set,tags:false};
+ const habits=(Array.isArray(list)?list:[]).slice(0,120).map((p,i)=>{const days=clampInt(p.d,3,365),n=clampInt(p.n,0,days),state=['growing','grown','dead'][p.st]||'growing',last=t-(p.w&&state==='growing'?2:0);
+  return{id:'v'+i,name:'',days,slot:'any',seed:p.s|0,x:clampInt(p.x,-5000,5000),y:clampInt(p.y,-5000,5000),start:last-Math.max(n,1),checks:Array.from({length:n},(_,k)=>last-n+1+k),state,end:state==='growing'?undefined:t}});
+ return clean({...fresh(),habits,set,intro:true})}
+const tidySigns=l=>(l||[]).map(g=>({...g,x:clampInt(g.x,-5000,5000),y:clampInt(g.y,-5000,5000)}));
+const seeAllNow=()=>{Z=1;layout();Z=Math.max(minZ(),Math.min(1,fitZ()));layout();centre()};
+async function visitGarden(pid){if(demo)return;toast('Walking over…');const who=session;
+ try{const r=await call('visit',{pid});if(session!==who||(view!=='hood'&&view!=='garden'))return;go('visit');
+  visit={pid,name:String(r.name),signs:tidySigns(r.signs),draft:null,ctx:{S:theirGarden(r.plants),W,H,Z:1,camX:0,camY:0,anim:{},bits:[],ghost:null,plants:{},links:[],wildList:[],bg:null,bgKey:''}};
+  $('vname').textContent=visit.name+'’s garden';$('toast').classList.remove('show');away(()=>{rebuild();seeAllNow();redraw()})}
+ catch(e){toast(plain(e));mailLoad()}}
+const dateOf=at=>new Date(+at||0).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+function readSign(g){if(!g.sid)return;const mineHere=view==='visit';
+ if(!mineHere){const c=circle();if(!c.seen.includes(g.sid)){c.seen=[...c.seen,g.sid].slice(-200);realState().hood=c;save();mailShow()}}
+ const back=!mineHere&&mail.gardens.find(o=>o.name===g.from);
+ openSheet(`<div class="between"><p class="muted">${mineHere&&g.mine?'your sign':'a sign from <b>'+esc(g.from)+'</b>'} · ${dateOf(g.at)}</p><button data-hood="shut" aria-label="Close">✕</button></div><p class="board">${esc(g.text)}</p>
+ ${mineHere?(g.mine?`<button class="wide" data-hood="unsign" data-sid="${esc(g.sid)}">Take it down</button>`:''):`${back?`<button class="primary wide" data-hood="visit" data-pid="${esc(back.pid)}">Visit ${esc(back.name)}</button>`:''}<button class="wide" data-hood="unsign" data-sid="${esc(g.sid)}" style="margin-top:8px">Pull it out</button><button class="link quit" data-hood="block" data-sid="${esc(g.sid)}">pull it out and block ${esc(g.from)}</button>`}`)}
+function writeSign(X,Y){const old=visit.signs.find(g=>g.mine);visit.draft={sid:'',x:Math.round(X),y:Math.round(Y),mine:true};
+ openSheet(`<div class="between"><h2>Leave a sign</h2><button data-hood="shut" aria-label="Close">✕</button></div><label class="f" for="sgtext">Your message</label><textarea id="sgtext" rows="3" maxlength="140" placeholder="your garden looks lovely"></textarea><div class="chips" style="margin-top:8px">${['Lovely garden ✿','Keep going!','Your plants look thirsty','I was here'].map(m=>`<button data-say="${m}">${m}</button>`).join('')}</div><p class="muted" style="margin-top:8px">${old?'You get one sign per garden, so this moves your old one here.':'Everyone who visits can read it.'}</p><button class="primary wide" data-hood="plant" style="margin-top:12px">Plant the sign</button>`)}
+function visitTap(fx,fy){const X=camX+fx*W,Y=camY+fy*H,g=signAt(X,Y);if(g)return readSign(g);
+ const h=S.habits.find(h=>{const p=plants[h.id]&&plants[h.id].p;if(!p)return false;const ph=Math.max(10,p.h*ease(ramp(growth(h),.14,.8)));return Math.abs(X-h.x)<Math.max(11,ph*.2)&&Y<h.y+9&&Y>h.y-ph-26});
+ if(h)return toast(h.state==='dead'?'This one didn’t make it.':h.state==='grown'?species(h.seed).name+', in full bloom':'A mystery plant, still growing');
+ writeSign(X,Y)}
+async function hoodAct(d,el){const what=d.hood,busy=el.disabled;if(busy)return;
+ if(what==='home')return go('hood');if(what==='shut'){closeSheet();return redraw()}
+ if(what==='reload'){mailLoad();return}
+ if(what==='visit')return visitGarden(d.pid);
+ if(what==='star'){const c=circle();c.friends=c.friends.includes(d.pid)?c.friends.filter(p=>p!==d.pid):[...c.friends,d.pid].slice(-200);realState().hood=c;save();return renderHood()}
+ if(what==='read'){const g=mail.signs.find(g=>g.sid===d.sid);return g&&readSign(g)}
+ if((what==='close'||what==='block')&&!el.dataset.sure){el.dataset.sure=1;el.textContent=what==='close'?'sure? signs go too':'sure? tap again';return}
+ el.disabled=true;
+ try{
+  if(what==='open'){const name=$('gname').value.trim();if(name.length<2){el.disabled=false;return toast('Give your garden a name.')}const list=snapshot(),r=await call('open',{name,plants:list});mail.me={pid:r.pid,name:r.name};sentSnap=JSON.stringify([r.name,list]);$('gname').blur();await mailLoad();toast('Your gate is open ✿')}
+  else if(what==='close'){clearTimeout(pubTimer);mailAsk++;await call('close');mail={loaded:true,me:null,gardens:[],signs:[],error:''};sentSnap='';mailShow();toast('Gate closed. Your garden is private again.')}
+  else if(what==='plant'){const v=visit,text=$('sgtext').value.trim();if(!text){el.disabled=false;return toast('Write something first.')}const r=await call('sign',{pid:v.pid,x:v.draft.x,y:v.draft.y,text});v.signs=tidySigns(r.signs);closeSheet();redraw();buzz(20);toast('Sign planted ✿')}
+  else if(what==='unsign'||what==='block'){const v=view==='visit'?visit:null;await call('unsign',{sid:d.sid,block:what==='block'});if(v)v.signs=v.signs.filter(g=>g.sid!==d.sid);mail.signs=mail.signs.filter(g=>g.sid!==d.sid);closeSheet();mailShow();redraw();if(what==='block')mailLoad()}
+ }catch(e){el.disabled=false;toast(plain(e))}}
+setInterval(()=>{if(!document.hidden)mailLoad()},180000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)mailLoad()});
 async function boot(){await findStorage();const who=await recall(),local=who&&who.id&&store.get(VKEY+who.id);
  if(sealed(local))try{const s=clean(await open_(local,who));startApp(who,s);pull();return}catch(e){await forget()}
  lockMode=Object.keys((()=>{try{return localStorage}catch(e){return{}}})()).some(k=>k.startsWith(VKEY))?'in':'new';showLock()}
