@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -198,6 +198,7 @@ button.link.quit{display:block;margin:10px auto 0;color:var(--red)}
 a.btn{display:inline-block;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
 <script src="config.js"></script>
 </head>
 <body>
@@ -1037,7 +1038,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session)w
 /* ---------- friends: visiting gardens and leaving signs. Only plant shapes, a garden name and signs are shared ---------- */
 let visit=null,inside=false,mail={loaded:false,me:null,gardens:[],signs:[],error:''},sentSnap='',pubTimer=0,mailAsk=0;
 const social=()=>remoteKind==='sheet'&&!!session;
-const circle=()=>{const s=realState(),h=s.hood||{};return s.hood={friends:Array.isArray(h.friends)?h.friends:[],seen:Array.isArray(h.seen)?h.seen:[]}};
+const circle=()=>{const s=realState(),h=s.hood||{};return s.hood={friends:Array.isArray(h.friends)?h.friends:[],seen:Array.isArray(h.seen)?h.seen:[],hidden:!!h.hidden}};
 const unread=()=>demo||!mail.me?[]:mail.signs.filter(g=>!((realState().hood||{}).seen||[]).includes(g.sid));
 function signsHere(){if(bare)return[];if(inside)return visit.draft?[...visit.signs,visit.draft]:visit.signs;return demo||!mail.me?[]:mail.signs}
 const signAt=(X,Y)=>[...signsHere()].reverse().find(g=>Math.abs(X-g.x)<14&&Y>g.y-27&&Y<g.y+6);
@@ -1058,22 +1059,35 @@ const snapshot=()=>realState().habits.slice(-120).map(h=>({s:h.seed,d:h.days,n:M
 function publishSoon(){if(!social()||!mail.me||demo)return;clearTimeout(pubTimer);pubTimer=setTimeout(publish,2500)}
 async function publish(){if(!social()||!mail.me||demo)return;const name=mail.me.name,list=snapshot(),now=JSON.stringify([name,list]);if(now===sentSnap)return;try{await call('open',{name,plants:list});sentSnap=now}catch(e){}}
 async function mailLoad(){if(!social()||demo)return;const who=session,run=++mailAsk,before=new Set(mail.signs.map(g=>g.sid));
- try{const r=await call('list');if(session!==who||run!==mailAsk)return;mail={loaded:true,me:r.me,gardens:r.gardens||[],signs:r.signs||[],error:''};publishSoon();
+ try{let r=await call('list');if(session!==who||run!==mailAsk)return;
+  if(!r.me&&!circle().hidden){const list=snapshot(),o=await call('open',{name:session.user,plants:list,auto:true});if(session!==who||run!==mailAsk)return;sentSnap=JSON.stringify([o.name,list]);r=await call('list');if(session!==who||run!==mailAsk)return}
+  mail={loaded:true,me:r.me,gardens:r.gardens||[],signs:r.signs||[],error:''};publishSoon();
   if(unread().some(g=>!before.has(g.sid)))toast('Someone left a sign in your garden ✿')}
  catch(e){if(session!==who||run!==mailAsk)return;mail={...mail,loaded:true,error:plain(e)}}
  mailShow()}
 function mailShow(){const n=unread().length,b=$('hbadge');b.hidden=!n;b.textContent=n;if(view==='hood'&&!(document.activeElement&&document.activeElement.id==='gname'))renderHood();if(view==='garden'&&!S.banned&&bg){clampCam();redraw()}}
 function gardenRow(g,star){return`<div class="nb"><button class="go" data-hood="visit" data-pid="${esc(g.pid)}"><span class="accname">${esc(g.name)}</span><span class="muted">${g.plants|0} plant${g.plants===1?'':'s'} · ${g.blooms|0} bloom${g.blooms===1?'':'s'}</span></button><button class="star${star?' is':''}" data-hood="star" data-pid="${esc(g.pid)}" aria-pressed="${star}" aria-label="${star?'Remove from':'Add to'} friends">${star?'★':'☆'}</button></div>`}
-function renderHood(){const v=$('v-hood'),typed=$('gname')?$('gname').value:'',head='<h2 style="margin-bottom:10px">Friends</h2>';
+let pn={st:'',hint:'',synced:false};
+const b64bytes=t=>Uint8Array.from(atob((t+'==='.slice((t.length+3)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function pushCheck(){
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){pn.st='none';pn.hint=/iPhone|iPad/.test(navigator.userAgent)?'On iPhone this works from the Home Screen. In Safari tap Share, then Add to Home Screen, and open HabitGarden from there.':'This browser can’t do push notifications.';return}
+ if(Notification.permission==='denied'){pn.st='none';pn.hint='Notifications are blocked for this site. Allow them in your browser or phone settings, then come back.';return}
+ try{const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();pn.st=sub&&Notification.permission==='granted'?'on':'off';
+  if(pn.st==='on'&&!pn.synced&&session){pn.synced=true;call('pushon',{endpoint:sub.endpoint}).catch(()=>{})}}
+ catch(e){pn.st='off'}}
+function renderHood(){const v=$('v-hood'),head='<h2 style="margin-bottom:10px">Friends</h2>';
  if(demo)return v.innerHTML=head+'<div class="empty">You’re in the demo. Leave it to visit real gardens.</div>';
  if(!mail.loaded)return v.innerHTML=head+'<div class="empty">Walking down the lane…</div>';
+ if(!pn.st)pushCheck().then(()=>{if(view==='hood')renderHood()});
  const oops=mail.error?`<div class="empty" style="margin-bottom:12px">${esc(mail.error)}<br><button data-hood="reload" style="margin-top:10px">Try again</button></div>`:'';
- if(!mail.me)return v.innerHTML=head+(oops||`<div class="card"><h3>Open your garden gate</h3><p class="muted" style="margin:6px 0">Pick a garden name. Then you can visit others, and they can visit you.</p><input type="text" id="gname" maxlength="20" placeholder="mossy corner" autocomplete="off" value="${esc(typed)}"><button class="primary wide" data-hood="open" style="margin-top:10px">Open my gate</button><p class="muted" style="margin-top:10px"><b>Visitors see:</b> your garden name, your plants and your signs. <b>Never:</b> habit names, calendars or your login. This shared part is not encrypted, so whoever owns the sheet can read it.</p></div>`);
+ if(!mail.me)return v.innerHTML=head+(oops||(circle().hidden?`<div class="card"><h3>Your garden is hidden</h3><p class="muted" style="margin:6px 0 10px">Nobody can see it or leave signs.</p><button class="primary wide" data-hood="show">Show my garden</button></div>`:`<div class="empty">Opening your gate…</div>`));
  const f=circle().friends,mates=mail.gardens.filter(g=>f.includes(g.pid)),rest=mail.gardens.filter(g=>!f.includes(g.pid)),fresh_=new Set(unread().map(g=>g.sid));
- v.innerHTML=head+oops+`<div class="card me gate"><div><p>gate open as <b>${esc(mail.me.name)}</b></p><p class="muted">${mail.signs.length} sign${mail.signs.length===1?'':'s'} in your garden</p></div><div class="row"><button data-hood="reload" aria-label="Refresh">↻</button><button data-hood="close">Close gate</button></div></div>
+ const pc=pn.st==='on'?`<div class="card gate"><div><p>Notifications are on</p><p class="muted">when someone leaves you a sign</p></div><div class="row"><button data-hood="poff">Turn off</button></div></div>`:pn.st==='off'?`<div class="card gate"><div><p>Notifications</p><p class="muted">get a buzz when someone leaves you a sign</p></div><div class="row"><button class="primary" data-hood="pon">Turn on</button></div></div>`:pn.st==='none'?`<div class="card"><p>Notifications</p><p class="muted" style="margin-top:4px">${esc(pn.hint)}</p></div>`:'';
+ v.innerHTML=head+oops+`<div class="card me gate"><div><p>you appear as <b>${esc(mail.me.name)}</b></p><p class="muted">${mail.signs.length} sign${mail.signs.length===1?'':'s'} in your garden</p></div><div class="row"><button data-hood="reload" aria-label="Refresh">↻</button><button data-hood="rename">Rename</button></div></div>${pc}
  ${mail.signs.length?`<h3>Signs for you</h3><div class="signs">${[...mail.signs].sort((a,b)=>b.at-a.at).map(g=>`<button data-hood="read" data-sid="${esc(g.sid)}"><b>${esc(g.from)}${fresh_.has(g.sid)?' <span class="warn">new</span>':''}</b><span class="muted">${esc(g.text)}</span></button>`).join('')}</div>`:''}
  ${mates.length?'<h3 class="lane">Friends</h3>'+mates.map(g=>gardenRow(g,true)).join(''):''}
- <h3 class="lane">Neighbours</h3>${rest.length?rest.map(g=>gardenRow(g,false)).join(''):`<div class="empty">${mates.length?'Everyone here is already a friend.':'No other gates are open yet. Ask a friend to open theirs.'}</div>`}`}
+ <h3 class="lane">Neighbours</h3>${rest.length?rest.map(g=>gardenRow(g,false)).join(''):`<div class="empty">${mates.length?'Everyone here is already a friend.':'Nobody else has logged in yet.'}</div>`}
+ <p class="muted" style="margin-top:14px">Everyone with an account shows up here. Others see your garden name, your plant shapes and your signs. Never habit names or calendars. This part is not encrypted, so whoever owns the sheet can read it.</p>`}
 const clampInt=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v)||0));
 function theirGarden(list){const t=today(),set={...realState().set,tags:false};
  const habits=(Array.isArray(list)?list:[]).slice(0,120).map((p,i)=>{const days=clampInt(p.d,3,365),n=clampInt(p.n,0,days),state=['growing','grown','dead'][p.st]||'growing',last=t-(p.w&&state==='growing'?2:0);
@@ -1101,14 +1115,24 @@ function visitTap(fx,fy){const X=camX+fx*W,Y=camY+fy*H,g=signAt(X,Y);if(g)return
 async function hoodAct(d,el){const what=d.hood,busy=el.disabled;if(busy)return;
  if(what==='home')return go('hood');if(what==='shut'){closeSheet();return redraw()}
  if(what==='reload'){mailLoad();return}
+ if(what==='rename'){return openSheet(`<div class="between"><h2>Garden name</h2><button data-hood="shut" aria-label="Close">✕</button></div><label class="f" for="gname">What others see</label><input type="text" id="gname" maxlength="20" autocomplete="off" value="${esc(mail.me?mail.me.name:'')}"><p class="muted" style="margin-top:8px">It starts as your login name. Pick something else if you’d rather keep that private.</p><button class="primary wide" data-hood="saven" style="margin-top:12px">Save</button><button class="link quit" data-hood="hide">hide my garden from everyone</button>`)}
+ if(what==='show'){circle().hidden=false;save();return mailLoad()}
+ if(what==='pon'){if(el.disabled)return;el.disabled=true;let perm='denied';try{perm=await Notification.requestPermission()}catch(e){}
+  if(perm!=='granted'){pn.st='';el.disabled=false;toast('Notifications are blocked. Allow them in settings first.');return renderHood()}
+  try{const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const k=(await call('pushkey')).key;
+   const old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();
+   const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64bytes(k)});await call('pushon',{endpoint:sub.endpoint});pn={st:'on',hint:'',synced:true};toast('Notifications on ✿')}
+  catch(e){pn.st='';toast(/Unknown request/.test(e.message)?plain(e):'Couldn’t turn notifications on here.')}
+  return renderHood()}
+ if(what==='poff'){try{const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();if(sub){await call('pushoff',{endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}pn={st:'off',hint:'',synced:true};toast('Notifications off')}catch(e){toast('Couldn’t turn them off.')}return renderHood()}
  if(what==='visit')return visitGarden(d.pid);
  if(what==='star'){const c=circle();c.friends=c.friends.includes(d.pid)?c.friends.filter(p=>p!==d.pid):[...c.friends,d.pid].slice(-200);realState().hood=c;save();return renderHood()}
  if(what==='read'){const g=mail.signs.find(g=>g.sid===d.sid);return g&&readSign(g)}
- if((what==='close'||what==='block')&&!el.dataset.sure){el.dataset.sure=1;el.textContent=what==='close'?'sure? signs go too':'sure? tap again';return}
+ if((what==='hide'||what==='block')&&!el.dataset.sure){el.dataset.sure=1;el.textContent=what==='hide'?'sure? your garden and its signs go':'sure? tap again';return}
  el.disabled=true;
  try{
-  if(what==='open'){const name=$('gname').value.trim();if(name.length<2){el.disabled=false;return toast('Give your garden a name.')}const list=snapshot(),r=await call('open',{name,plants:list});mail.me={pid:r.pid,name:r.name};sentSnap=JSON.stringify([r.name,list]);$('gname').blur();await mailLoad();toast('Your gate is open ✿')}
-  else if(what==='close'){clearTimeout(pubTimer);mailAsk++;await call('close');mail={loaded:true,me:null,gardens:[],signs:[],error:''};sentSnap='';mailShow();toast('Gate closed. Your garden is private again.')}
+  if(what==='saven'){const name=$('gname').value.trim();if(name.length<2){el.disabled=false;return toast('A name needs 2 or more letters.')}const list=snapshot(),r=await call('open',{name,plants:list});mail.me={pid:r.pid,name:r.name};sentSnap=JSON.stringify([r.name,list]);closeSheet();await mailLoad();toast('Renamed ✿')}
+  else if(what==='hide'){clearTimeout(pubTimer);mailAsk++;await call('close');circle().hidden=true;save();mail={loaded:true,me:null,gardens:[],signs:[],error:''};sentSnap='';closeSheet();mailShow();toast('Hidden. Nobody can see your garden.')}
   else if(what==='plant'){const v=visit,text=$('sgtext').value.trim();if(!text){el.disabled=false;return toast('Write something first.')}const r=await call('sign',{pid:v.pid,x:v.draft.x,y:v.draft.y,text});v.signs=tidySigns(r.signs);closeSheet();redraw();buzz(20);toast('Sign planted ✿')}
   else if(what==='unsign'||what==='block'){const v=view==='visit'?visit:null;await call('unsign',{sid:d.sid,block:what==='block'});if(v)v.signs=v.signs.filter(g=>g.sid!==d.sid);mail.signs=mail.signs.filter(g=>g.sid!==d.sid);closeSheet();mailShow();redraw();if(what==='block')mailLoad()}
  }catch(e){el.disabled=false;toast(plain(e))}}
