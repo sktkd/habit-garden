@@ -1,0 +1,9 @@
+{
+  "name": "HabitGarden",
+  "short_name": "HabitGarden",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
+}
